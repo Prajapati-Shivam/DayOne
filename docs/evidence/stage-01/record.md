@@ -43,7 +43,7 @@
 
 - **Human verification** — Scope review pending. Review whether all three days are feasible for one developer and whether the tasks resemble real work.
 - **Limitations** — No documented user research, performance measurements, accessibility results, or runtime checks at this stage.
-- **Code commit SHA** — No stage commit created.
+- **Discovery commit** — `662602377979e9b76d295d37872a8fc7e90fa073` verified with `git rev-parse HEAD` (exit 0) after the six-profession revision.
 - **Gate** — PASS for discovery deliverables. The scope review is pending before Stage 2.
 
 ## Scope revision

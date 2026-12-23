@@ -1,0 +1,19 @@
+﻿Act as DayOne's software architect. Read AGENTS.md, the PRD, acceptance criteria, scenario design and roadmap before making decisions. Inspect the repository and Git status.
+
+Do architecture only; do not build production features yet. Compare at least two viable stacks and persistence approaches, considering a browser-first implementation versus a server-backed one. Consider interactive UI, type/schema validation, state machine support, accessibility, testing, deployment, developer time and dependency risk. Choose the simplest defensible stack for the MVP and explain rejected alternatives. Do not force a particular framework or database.
+
+Design an extensible, data-driven simulation engine that uses shared scenario definitions rather than career-specific hardcoded flows. Define:
+- scenario schema/version, role, tasks, prerequisites, objectives, node types, actions, conditional branches, event triggers, rubric contributions, feedback and terminal states;
+- session state, transition rules, immutable/idempotent action handling, deterministic seeded events, persistence and version migration/reset policy;
+- validation for missing references, duplicate IDs, invalid prerequisites, unreachable required nodes, invalid scoring weights and unintended cycles (allow only deliberately bounded loops);
+- career-specific task adapters for code review/repair, constrained backlog prioritization and dataset analysis with computed answers;
+- explainable rubric scoring, evidence of completed tasks, bounded scores, fair handling of optional tasks, and comparison that avoids claiming validated aptitude;
+- privacy, storage, input handling and safety: no arbitrary server-side code execution, no untrusted HTML or secrets, minimal personal data;
+- UI structure, navigation, empty/error/loading states, responsive and keyboard-accessible interactions;
+- testing strategy and deterministic fixtures, CI and deployment approach.
+
+Create docs/architecture.md with component/data-flow and state diagrams (Mermaid is fine), module responsibilities and interfaces; docs/data-model.md with example schema and small synthetic scenarios; docs/test-strategy.md; docs/adr/ containing numbered architecture decisions with options, consequences and trade-offs; and an implementation milestone plan mapping acceptance IDs to modules and tests.
+
+Document commands as planned until verified. Update AGENTS.md with agreed boundaries; retain existing instructions. Write docs/evidence/stage-02/record.md and prompt.txt. Do not claim diagrams were rendered or tests passed unless actually checked.
+
+Finish with design risks, open questions, recommended stack and a clear implementation sequence. Flag high-risk assumptions for my approval.
