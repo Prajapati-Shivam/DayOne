@@ -36,4 +36,4 @@
 
 **Gate** — PASS for the architecture deliverables. The next stage establishes a runnable foundation.
 
-**Architecture commit** — Pending verification after this commit. The user authorized separate local commits for each stage.
+**Architecture commit** — `41fba43ce6e2edf1cda30c5253b44594aaffb694`, verified with `git rev-parse HEAD` before committing Stage 3. The user authorized separate local commits for each stage.

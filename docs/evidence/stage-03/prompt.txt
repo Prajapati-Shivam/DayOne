@@ -1,0 +1,9 @@
+﻿Act as DayOne's build and repository setup engineer. Read AGENTS.md, architecture, ADRs and acceptance criteria. Inspect Git status and preserve existing user changes. Use only the agreed stack; if the design is ambiguous, ask rather than silently redesigning it.
+
+Scaffold a minimal working web application according to the selected architecture. Set up the package manager, lockfile, module structure, shared types/schema location, linting/formatting, type checking where applicable, unit test runner, integration/end-to-end test framework, build configuration, and basic CI workflow. Use only necessary dependencies, pinned via a lockfile. Avoid installing or configuring paid services.
+
+Create a restrained, responsive application shell with navigation and a placeholder landing page, and a minimal smoke test. Keep implementation of career simulations for Stage 4. Configure sample environment variables only if needed; add .gitignore and .env.example as applicable. Set up a simple synthetic fixture without implementing the full simulation.
+
+Update AGENTS.md and README.md with verified installation, local development, build, lint, typecheck and test commands and project structure. Add actual CI commands. Ensure the app starts from a clean setup. Run the available commands and record exit codes; if a tool cannot run in this environment, state the reason instead of claiming success.
+
+Create docs/evidence/stage-03/record.md, prompt.txt and sanitized command output. Report the files changed, dependencies added and any failures. Leave the repository ready for feature work. Avoid unnecessary architectural changes or feature scope creep.

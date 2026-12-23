@@ -21,7 +21,7 @@ flowchart LR
     Preview --> Rules
 ```
 
-The [stack decision](adr/001-application-stack.md), [engine decision](adr/002-simulation-engine.md) and [persistence decision](adr/003-local-progress.md) explain alternatives. The paths below describe planned boundaries.
+The [stack decision](adr/001-application-stack.md), [engine decision](adr/002-simulation-engine.md) and [persistence decision](adr/003-local-progress.md) explain alternatives. Next.js App Router serves the hub and report shell. Client components own active simulation controls and IndexedDB access. shadcn/ui provides copied, editable primitives. Paths below describe planned boundaries.
 
 | Module | Interface and responsibility |
 | --- | --- |

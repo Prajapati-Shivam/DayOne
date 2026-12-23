@@ -34,6 +34,6 @@ Stage 3 will establish and verify commands. Use npm with a committed lockfile an
 
 1. Install with `npm ci` and prepare the browser with `npx playwright install --with-deps chromium` on Linux CI.
 2. Run `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm test` in non-watch mode.
-3. Build with `npm run build`. Configure `npm run test:e2e` to start `npm run preview` against that build, wait for readiness and fail on assertion or server errors.
+3. Build with `npm run build`. Run `npm run test:e2e` to start the Next.js production server against that build, wait for readiness and fail on assertion or server errors.
 4. Run the sequence on pull requests and pushes with read-only repository access. Retain minimal sanitized failure artifacts and surface failed steps. The local development entry point is planned as `npm run dev`.
-5. For approved releases, build with the correct repository base, publish only the verified static output, and repeat smoke checks at the actual URL. If publishing is unavailable, package the verified output with reproducible HTTP serving instructions. A release needs either an observed live result or a tested runnable artifact.
+5. For approved releases, deploy the verified Next.js build to a Node.js host and repeat smoke checks at the actual URL. If publishing is unavailable, package the verified build with reproducible serving instructions. A release needs either an observed live result or a tested runnable artifact.

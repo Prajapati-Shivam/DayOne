@@ -4,7 +4,7 @@ This is a plan for the [acceptance criteria](acceptance-criteria.md). Test names
 
 ## Build sequence
 
-1. **Stage 3 foundation.** Bootstrap npm, Vite, React, strict TypeScript and CSS. Establish Zod schemas for a tiny synthetic fixture, a shell that renders under a repository base path, and a smoke test. Lock dependencies and verify the [CI sequence](test-strategy.md). Check the grid interaction with native coordinate controls during early design review.
+1. **Stage 3 foundation.** Bootstrap npm, Next.js App Router, React, strict TypeScript, Tailwind CSS and shadcn/ui. Establish Zod schemas for a tiny synthetic fixture, an accessible application shell and a smoke test. Lock dependencies and verify the [CI sequence](test-strategy.md). Check the grid interaction with native coordinate controls during early design review.
 2. **Stage 4A Developer slice.** Validate content, build transition and replay, then connect IndexedDB, workplace, Developer rules and terminal reporting. Check both branches, interrupted saves, reload, keyboard use and the guided demo before adding another role.
 3. **Stage 4B planning and analysis.** Add Product Manager, Data Analyst and Digital Marketer in that order. Reuse allocation summaries and accessible tables. Keep business rules in separate adapters. Require two completed paths per role.
 4. **Stage 4C design.** Deliver the wireframe slot editor, then the floor-plan grid. Validate each with keyboard-only input and narrow viewports. Preserve a text description for each visual outcome.
