@@ -38,4 +38,4 @@ Playwright starts the production server on port 3100 after `npm run build`. Inst
 - `e2e/` — production smoke check
 - `docs/` — product definition, architecture, test plan and stage evidence
 
-The Software Developer workday is playable from the landing page. Use the guided demo for a walkthrough or the standard workspace to make your own choices. Both keep progress and completed reports in the current browser. The remaining professions are planned for Stage 4.
+The Software Developer, Product Manager, Data Analyst, and Digital Marketer workdays are playable from the landing page. The guided Developer demo walks through a complete workday. Progress and reports are saved in the current browser. UI/UX Designer and Architect are planned for the next milestone.

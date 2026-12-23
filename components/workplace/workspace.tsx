@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { developer, selectedRepair } from "@/lib/simulation/developer";
+import { careers, type WorkspaceSlot } from "@/lib/simulation/catalog";
+import { selectedRepair } from "@/lib/simulation/developer";
 import {
   buildReport,
   createRun,
@@ -15,12 +16,20 @@ import {
   type Payload,
   type Report,
   type Run,
+  type Scenario,
 } from "@/lib/simulation/engine";
 import {
   connectWorkspace,
   type WorkspaceRepository,
 } from "@/lib/simulation/storage";
 import { DeveloperTool } from "./developer-tools";
+import { AnalystTool, MarketingTool, ProductTool } from "./planning-tools";
+
+const planningTools = {
+  analyst: AnalystTool,
+  marketing: MarketingTool,
+  product: ProductTool,
+};
 
 type Session = {
   saved: unknown;
@@ -30,6 +39,7 @@ type Session = {
 };
 
 function hydrate(
+  scenario: Scenario,
   slot: string,
   loaded: { saved: unknown; reports: unknown[] },
 ): Session {
@@ -46,7 +56,7 @@ function hydrate(
   if (loaded.saved === undefined)
     return { ...loaded, reports, run: null, corrupt: false };
   try {
-    const run = replay(developer, loaded.saved);
+    const run = replay(scenario, loaded.saved);
     if (run.envelope.slot !== slot || run.node.kind === "end")
       throw new Error("Invalid active slot.");
     return { ...loaded, reports, run, corrupt: false };
@@ -92,12 +102,11 @@ function ReportView({ report }: { report: Report }) {
   );
 }
 
-export function DeveloperWorkspace({
-  slot,
-}: {
-  slot: "developer" | "developer-demo";
-}) {
+export function Workspace({ slot }: { slot: WorkspaceSlot }) {
   const demo = slot === "developer-demo";
+  const role = demo ? "developer" : slot;
+  const { scenario, references, summary } = careers[role];
+  const RoleTool = role === "developer" ? null : planningTools[role];
   const [session, setSession] = useState<Session | null>(null);
   const [memoryOnly, setMemoryOnly] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -126,12 +135,14 @@ export function DeveloperWorkspace({
         const loaded = await connection.load();
         if (closed) return;
         repository.current = connection;
-        setSession(hydrate(slot, loaded));
+        setSession(hydrate(scenario, slot, loaded));
       } catch {
         connection?.close();
         if (!closed) {
           setMemoryOnly(true);
-          setSession(hydrate(slot, { saved: undefined, reports: [] }));
+          setSession(
+            hydrate(scenario, slot, { saved: undefined, reports: [] }),
+          );
         }
       }
     }
@@ -141,7 +152,7 @@ export function DeveloperWorkspace({
       repository.current = null;
       connection?.close();
     };
-  }, [slot]);
+  }, [scenario, slot]);
 
   useEffect(() => {
     if (hasSession) heading.current?.focus();
@@ -159,7 +170,7 @@ export function DeveloperWorkspace({
         !memoryOnly &&
         !(await connected.save(session.saved, next.envelope, completed))
       ) {
-        setSession(hydrate(slot, await connected.load()));
+        setSession(hydrate(scenario, slot, await connected.load()));
         setSelectedReport(undefined);
         setError(
           "Another tab changed this workday. The latest saved state is shown.",
@@ -203,7 +214,7 @@ export function DeveloperWorkspace({
       return;
     const seed = demo ? 0 : crypto.getRandomValues(new Uint32Array(1))[0];
     void save(
-      createRun(developer, {
+      createRun(scenario, {
         runId: crypto.randomUUID(),
         slot,
         startedAt: new Date().toISOString(),
@@ -214,7 +225,7 @@ export function DeveloperWorkspace({
 
   function submit(type: Command["type"], payload: Payload = {}) {
     if (!run || saving.current) return;
-    const result = transition(developer, run, {
+    const result = transition(scenario, run, {
       runId: run.envelope.runId,
       nodeId: run.node.id,
       expectedRevision: run.envelope.revision,
@@ -228,14 +239,14 @@ export function DeveloperWorkspace({
     if (result.status === "duplicate") return;
     const completed =
       result.run.node.kind === "end"
-        ? buildReport(developer, result.run, new Date().toISOString())
+        ? buildReport(scenario, result.run, new Date().toISOString())
         : undefined;
     void save(result.run, completed);
   }
 
   const actionLog = run?.envelope.actions ?? [];
   const visited = actionLog.map((action) => action.nodeId);
-  const timeline = developer.nodes.filter(
+  const timeline = scenario.nodes.filter(
     (node) =>
       node.kind !== "end" &&
       (node.kind !== "handoff" ||
@@ -247,6 +258,11 @@ export function DeveloperWorkspace({
     actionLog.find((action) => action.nodeId === "review")?.payload,
   );
   const variant = run && eventMessage(run);
+  const previous = new Map(
+    actionLog.map((action) => [action.nodeId, action.payload]),
+  );
+  const submitWork = (payload: Payload) =>
+    submit(activeNode?.kind === "event" ? "decide" : "submit", payload);
   const completedSteps = Math.max(0, (run?.envelope.revision ?? 0) - 1);
 
   return (
@@ -262,7 +278,7 @@ export function DeveloperWorkspace({
           Harbor Parcel{demo && " · Guided demo"}
         </span>
       </header>
-      <h1 className="m-0 mb-4 text-4xl sm:text-6xl">Software Developer</h1>
+      <h1 className="m-0 mb-4 text-4xl sm:text-6xl">{scenario.role}</h1>
       <p className="mb-5 text-sm text-stone-700">
         Progress and reports are stored in this browser.
       </p>
@@ -317,14 +333,11 @@ export function DeveloperWorkspace({
               <summary className="cursor-pointer font-semibold">
                 Reference documents
               </summary>
-              <p className="mt-2">
-                <strong>Shipping policy.</strong> Free shipping applies at 5000
-                cents and above.
-              </p>
-              <p className="mt-2">
-                <strong>Release checklist.</strong> Record the safeguard and the
-                owner of partner verification.
-              </p>
+              {references.map(({ title, text }) => (
+                <p key={title} className="mt-2">
+                  <strong>{title}.</strong> {text}
+                </p>
+              ))}
             </details>
             {(run || session.corrupt) && (
               <Button
@@ -427,25 +440,43 @@ export function DeveloperWorkspace({
                     Open assignment
                   </Button>
                 )}
-                {(activeNode.kind === "task" ||
-                  activeNode.kind === "event") && (
-                  <DeveloperTool
-                    key={activeNode.id}
-                    tool={activeNode.tool}
-                    repair={repair}
-                    disabled={busy}
-                    onSubmit={(payload) =>
-                      submit(
-                        activeNode.kind === "event" ? "decide" : "submit",
-                        payload,
-                      )
-                    }
-                  />
-                )}
+                {(activeNode.kind === "task" || activeNode.kind === "event") &&
+                  (RoleTool ? (
+                    <RoleTool
+                      key={activeNode.id}
+                      tool={activeNode.tool}
+                      previous={previous}
+                      disabled={busy}
+                      onSubmit={submitWork}
+                    />
+                  ) : (
+                    <DeveloperTool
+                      key={activeNode.id}
+                      tool={activeNode.tool}
+                      repair={repair}
+                      disabled={busy}
+                      onSubmit={submitWork}
+                    />
+                  ))}
                 {activeNode.kind === "handoff" && (
-                  <Button disabled={busy} onClick={() => submit("acknowledge")}>
-                    Acknowledge handoff
-                  </Button>
+                  <>
+                    {run?.artifacts.at(-1) && (
+                      <ul
+                        aria-label="Accepted decision"
+                        className="mb-4 list-disc space-y-1 pl-5 text-sm"
+                      >
+                        {run.artifacts.at(-1)?.values.map((value) => (
+                          <li key={value}>{value}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <Button
+                      disabled={busy}
+                      onClick={() => submit("acknowledge")}
+                    >
+                      Acknowledge handoff
+                    </Button>
+                  </>
                 )}
                 {run && run.artifacts.length > 0 && (
                   <details className="mt-6 border-t border-stone-200 pt-4 text-sm">
@@ -472,10 +503,7 @@ export function DeveloperWorkspace({
               </p>
             ) : (
               <>
-                <p className="mb-4">
-                  Review a shipping bug, test a checkout change, and respond to
-                  a release decision.
-                </p>
+                <p className="mb-4">{summary}</p>
                 <Button disabled={busy} onClick={() => start(false)}>
                   Start workday
                 </Button>

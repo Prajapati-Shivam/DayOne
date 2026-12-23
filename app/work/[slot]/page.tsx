@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { DeveloperWorkspace } from "@/components/workplace/developer-workspace";
+import { Workspace } from "@/components/workplace/workspace";
+import { isWorkspaceSlot } from "@/lib/simulation/catalog";
 
 export default async function Page({
   params,
@@ -7,6 +8,6 @@ export default async function Page({
   params: Promise<{ slot: string }>;
 }) {
   const { slot } = await params;
-  if (slot !== "developer" && slot !== "developer-demo") notFound();
-  return <DeveloperWorkspace key={slot} slot={slot} />;
+  if (!isWorkspaceSlot(slot)) notFound();
+  return <Workspace key={slot} slot={slot} />;
 }

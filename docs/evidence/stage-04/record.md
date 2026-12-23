@@ -29,3 +29,19 @@ The Next.js production build served `/work/[slot]`. Playwright used the installe
 | `npm run test:e2e` with `PLAYWRIGHT_CHANNEL=chrome` | 0 | 3 tests passed in 19.0 seconds |
 
 **Gate** — Milestone 4A verified locally. Stage 4 remains in progress.
+
+## Milestone 4B · Planning and analysis workdays
+
+The Product Manager, Data Analyst, and Digital Marketer are playable from the career hub. They reuse the Developer workspace, IndexedDB storage, transition validation and scoring. A role adds its own fixture, tools and handoffs through the career catalog. This milestone builds on commit `006074b`.
+
+| Acceptance IDs | Observed coverage |
+| --- | --- |
+| AC-13–16 | The Product Manager browser path rejects a missing dependency, accepts a full six-point backlog, submits a stakeholder update, and records the displaced item on revision. Engine checks cover over-budget plans, both endings and branch scoring. |
+| AC-17–20 | The Data Analyst browser path cleans and filters records, rejects an out-of-range rate, renders the chart, and shows the corrected 2/4 rate in a provisional brief. Engine tests cover the hold path and verify the distribution artifact omits the rate. |
+| AC-37–39 | The Digital Marketer browser path rejects an incompatible channel, records pilot costs and splits 300 credits across two audiences. Engine tests verify the focused launch and reject an invalid revised allocation. |
+
+The first browser run timed out on exact label locators for select elements. A rerun located the same controls by accessible role and name. Lint, formatting, typechecking, 12 Vitest tests, and the Next.js production build exited 0. The final Playwright run used installed Chrome and reported `6 passed (32.2s)`. Alternate endings for the three new roles were exercised in engine tests.
+
+Production browser screenshots. [Product Manager](product-workspace.png) · [Data Analyst](analyst-workspace.png) · [Digital Marketer](marketing-workspace.png).
+
+**Gate** — Milestone 4B verified locally. UI/UX Designer, Architect, reflection ratings and comparison remain pending.

@@ -14,7 +14,7 @@ import {
 } from "@/lib/simulation/developer";
 import type { Payload } from "@/lib/simulation/engine";
 
-function SelectField({
+export function SelectField({
   label,
   name,
   options,
