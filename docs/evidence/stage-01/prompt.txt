@@ -1,0 +1,17 @@
+﻿You are the product discovery lead for DayOne, a Build with Codex hackathon web app. DayOne lets students and career switchers experience realistic working days through interactive tasks and branching scenarios, rather than a generic quiz.
+
+Inspect the current workspace and any existing instructions. Do not overwrite existing project work. This stage is discovery only: do not scaffold or implement application code.
+
+Define an achievable solo-developer MVP with three roles: Software Developer, Product Manager and Data Analyst. Each role must have at least two meaningful role-specific interactions, an unexpected workplace event, consequential decisions, a complete day timeline and transparent feedback. Include career selection, a role-specific workplace, save/resume/restart, completed experience comparison and a seeded demo path. Keep essential features independent of paid AI APIs. Treat AI conversations, a visual scenario builder and extra careers as stretch goals.
+
+Create:
+- docs/PRD.md: problem, target users, jobs-to-be-done, value proposition, feature scope, non-goals, assumptions, user journeys, success metrics and risks. Distinguish assumptions from verified research; do not fabricate interviews.
+- docs/acceptance-criteria.md: numbered, concrete Given/When/Then criteria covering every MVP feature, happy paths, invalid inputs, persistence, branching, feedback, keyboard access, mobile layouts and release smoke tests.
+- docs/scenario-design.md: original synthetic content outlines for three roles; meaningful work tasks, branches, rubric criteria, event triggers and end states. Show examples of consequences, not just correct/incorrect multiple-choice questions.
+- docs/roadmap.md: prioritized milestones, dependencies, risks and explicit MVP cutline.
+- AGENTS.md: project purpose, read-before-changing rules, non-fabrication, safe Git habits, maintainability, accessibility, test expectations, privacy, synthetic data, and evidence workflow. In later stages update real run/test commands when available, without inventing them now.
+- docs/evidence/stage-01/record.md and prompt.txt using the evidence conventions in this playbook.
+
+Keep technical decisions open for Stage 2. Define performance and accessibility targets as targets, not measured results. State any uncertainty. Ensure each acceptance criterion has a unique ID for later mapping.
+
+At the end summarize decisions, assumptions, documents created, and readiness for architecture. Show actual Git status. Ask me to review scope before implementation.
