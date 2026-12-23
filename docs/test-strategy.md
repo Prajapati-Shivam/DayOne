@@ -32,7 +32,7 @@ Use a production preview served locally over HTTP. Record host CPU, OS and pinne
 
 Stage 3 will establish and verify commands. Use npm with a committed lockfile and the same pinned Node version in development and GitHub Actions. Candidate baseline from this workspace is Node 24.11.1 with npm 11.6.2. Verify tool compatibility during setup.
 
-1. Install with `npm ci` and prepare the browser with `npx playwright install --with-deps chromium` on Linux CI.
+1. Install with `npm ci`. CI uses the Chrome browser included on the GitHub-hosted Ubuntu 24.04 runner.
 2. Run `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm test` in non-watch mode.
 3. Build with `npm run build`. Run `npm run test:e2e` to start the Next.js production server against that build, wait for readiness and fail on assertion or server errors.
 4. Run the sequence on pull requests and pushes with read-only repository access. Retain minimal sanitized failure artifacts and surface failed steps. The local development entry point is planned as `npm run dev`.
