@@ -194,6 +194,26 @@ export default function Home() {
         <i />
         <span>Architect</span>
       </section>
+      <section
+        aria-labelledby="developer-preview"
+        className="mx-auto grid max-w-5xl gap-4 px-5 py-8 sm:px-8"
+      >
+        <h2 id="developer-preview" className="text-2xl font-semibold">
+          Software Developer
+        </h2>
+        <p className="text-stone-700">
+          Review a checkout bug and decide how to release the fix. About{" "}
+          {demoFixture.durationMinutes} minutes.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href="/work/developer">Open Developer workspace</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/work/developer-demo">Open guided Developer demo</Link>
+          </Button>
+        </div>
+      </section>
 
       <section
         className="how-section"

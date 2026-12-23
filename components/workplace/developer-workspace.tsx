@@ -1,0 +1,489 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { developer, selectedRepair } from "@/lib/simulation/developer";
+import {
+  buildReport,
+  createRun,
+  eventMessage,
+  replay,
+  reportSchema,
+  transition,
+  type Command,
+  type Payload,
+  type Report,
+  type Run,
+} from "@/lib/simulation/engine";
+import {
+  connectWorkspace,
+  type WorkspaceRepository,
+} from "@/lib/simulation/storage";
+import { DeveloperTool } from "./developer-tools";
+
+type Session = {
+  saved: unknown;
+  run: Run | null;
+  reports: Report[];
+  corrupt: boolean;
+};
+
+function hydrate(
+  slot: string,
+  loaded: { saved: unknown; reports: unknown[] },
+): Session {
+  const reports = loaded.reports
+    .flatMap((value) => {
+      const parsed = reportSchema.safeParse(value);
+      return parsed.success && parsed.data.slot === slot ? [parsed.data] : [];
+    })
+    .sort(
+      (a, b) =>
+        b.completedAt.localeCompare(a.completedAt) ||
+        b.runId.localeCompare(a.runId),
+    );
+  if (loaded.saved === undefined)
+    return { ...loaded, reports, run: null, corrupt: false };
+  try {
+    const run = replay(developer, loaded.saved);
+    if (run.envelope.slot !== slot || run.node.kind === "end")
+      throw new Error("Invalid active slot.");
+    return { ...loaded, reports, run, corrupt: false };
+  } catch {
+    return { ...loaded, reports, run: null, corrupt: true };
+  }
+}
+
+function ReportView({ report }: { report: Report }) {
+  return (
+    <section className="grid gap-4">
+      <h2 className="text-2xl font-semibold">{report.title}</h2>
+      <p>{report.summary}</p>
+      <p className="text-sm text-stone-600">
+        Each criterion has two checks worth one point each. This describes your
+        work in this simulation.
+      </p>
+      {report.artifacts.map((artifact) => (
+        <article
+          key={artifact.criterion}
+          className="rounded-md border border-stone-200 p-4"
+        >
+          <h3 className="font-semibold">
+            {artifact.criterion} ·{" "}
+            {artifact.checks.filter((item) => item.passed).length}/2
+          </h3>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+            {artifact.values.map((value, index) => (
+              <li key={index}>{value}</li>
+            ))}
+          </ul>
+          <ul className="mt-3 space-y-1 text-sm">
+            {artifact.checks.map((item) => (
+              <li key={item.explanation}>
+                <strong>{item.passed ? "Met" : "Try next time"}:</strong>{" "}
+                {item.explanation}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+export function DeveloperWorkspace({
+  slot,
+}: {
+  slot: "developer" | "developer-demo";
+}) {
+  const demo = slot === "developer-demo";
+  const [session, setSession] = useState<Session | null>(null);
+  const [memoryOnly, setMemoryOnly] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [selectedReport, setSelectedReport] = useState<string>();
+  const repository = useRef<WorkspaceRepository | null>(null);
+  const saving = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const run = session?.run;
+  const activeNode = run?.node;
+  const hasSession = session !== null;
+  const report =
+    session?.reports.find((item) => item.runId === selectedReport) ??
+    (!run ? session?.reports[0] : undefined);
+
+  useEffect(() => {
+    let closed = false;
+    let connection: WorkspaceRepository | undefined;
+    async function load() {
+      try {
+        connection = await connectWorkspace(slot);
+        if (closed) {
+          connection.close();
+          return;
+        }
+        const loaded = await connection.load();
+        if (closed) return;
+        repository.current = connection;
+        setSession(hydrate(slot, loaded));
+      } catch {
+        connection?.close();
+        if (!closed) {
+          setMemoryOnly(true);
+          setSession(hydrate(slot, { saved: undefined, reports: [] }));
+        }
+      }
+    }
+    void load();
+    return () => {
+      closed = true;
+      repository.current = null;
+      connection?.close();
+    };
+  }, [slot]);
+
+  useEffect(() => {
+    if (hasSession) heading.current?.focus();
+  }, [hasSession, activeNode?.id, selectedReport]);
+
+  async function save(next: Run, completed?: Report) {
+    if (!session || saving.current) return;
+    saving.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const connected = repository.current;
+      if (
+        connected &&
+        !memoryOnly &&
+        !(await connected.save(session.saved, next.envelope, completed))
+      ) {
+        setSession(hydrate(slot, await connected.load()));
+        setSelectedReport(undefined);
+        setError(
+          "Another tab changed this workday. The latest saved state is shown.",
+        );
+        return;
+      }
+    } catch {
+      repository.current?.close();
+      repository.current = null;
+      setMemoryOnly(true);
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
+    if (completed) {
+      setSession({
+        saved: undefined,
+        run: null,
+        corrupt: false,
+        reports: [completed, ...session.reports],
+      });
+      setSelectedReport(completed.runId);
+    } else {
+      setSession({
+        ...session,
+        saved: next.envelope,
+        run: next,
+        corrupt: false,
+      });
+      setSelectedReport(undefined);
+    }
+  }
+
+  function start(replace: boolean) {
+    if (
+      replace &&
+      !window.confirm(
+        "Replace this workday? Completed reports will stay available.",
+      )
+    )
+      return;
+    const seed = demo ? 0 : crypto.getRandomValues(new Uint32Array(1))[0];
+    void save(
+      createRun(developer, {
+        runId: crypto.randomUUID(),
+        slot,
+        startedAt: new Date().toISOString(),
+        seed,
+      }),
+    );
+  }
+
+  function submit(type: Command["type"], payload: Payload = {}) {
+    if (!run || saving.current) return;
+    const result = transition(developer, run, {
+      runId: run.envelope.runId,
+      nodeId: run.node.id,
+      expectedRevision: run.envelope.revision,
+      type,
+      payload,
+    });
+    if (result.status === "rejected") {
+      setError(result.message);
+      return;
+    }
+    if (result.status === "duplicate") return;
+    const completed =
+      result.run.node.kind === "end"
+        ? buildReport(developer, result.run, new Date().toISOString())
+        : undefined;
+    void save(result.run, completed);
+  }
+
+  const actionLog = run?.envelope.actions ?? [];
+  const visited = actionLog.map((action) => action.nodeId);
+  const timeline = developer.nodes.filter(
+    (node) =>
+      node.kind !== "end" &&
+      (node.kind !== "handoff" ||
+        (report
+          ? node.outcome === report.outcome
+          : node.id === activeNode?.id)),
+  );
+  const repair = selectedRepair(
+    actionLog.find((action) => action.nodeId === "review")?.payload,
+  );
+  const variant = run && eventMessage(run);
+  const completedSteps = Math.max(0, (run?.envelope.revision ?? 0) - 1);
+
+  return (
+    <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-5">
+        <Link
+          href="/#professions"
+          className="font-semibold text-emerald-900 underline underline-offset-4"
+        >
+          DayOne · Careers
+        </Link>
+        <span className="text-sm text-stone-600">
+          Harbor Parcel{demo && " · Guided demo"}
+        </span>
+      </header>
+      <h1 className="m-0 mb-4 text-4xl sm:text-6xl">Software Developer</h1>
+      <p className="mb-5 text-sm text-stone-700">
+        Progress and reports are stored in this browser.
+      </p>
+      {memoryOnly && (
+        <p
+          role="status"
+          className="mb-5 rounded-md bg-amber-100 p-3 text-amber-950"
+        >
+          Storage is unavailable. Work in this tab may be lost on reload.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-red-950">
+          {error}
+        </p>
+      )}
+      {!session && <p role="status">Opening your workspace…</p>}
+      {session && (
+        <div className="grid items-start gap-6 md:grid-cols-[15rem_minmax(0,1fr)]">
+          <aside className="grid gap-5 rounded-lg border border-stone-200 bg-white p-5">
+            <section aria-labelledby="timeline-heading">
+              <h2 id="timeline-heading" className="font-semibold">
+                Task board and timeline
+              </h2>
+              <ol className="mt-3 grid gap-2 text-sm">
+                {timeline.map(
+                  (node) =>
+                    node.kind !== "end" && (
+                      <li
+                        key={node.id}
+                        aria-current={
+                          node.id === activeNode?.id ? "step" : undefined
+                        }
+                      >
+                        <span>
+                          {node.time} · {node.title}
+                        </span>
+                        <br />
+                        <span className="text-stone-600">
+                          {report || visited.includes(node.id)
+                            ? "Complete"
+                            : node.id === activeNode?.id
+                              ? "Current step"
+                              : "Locked until the preceding step is complete"}
+                        </span>
+                      </li>
+                    ),
+                )}
+              </ol>
+            </section>
+            <details className="border-t border-stone-200 pt-3 text-sm">
+              <summary className="cursor-pointer font-semibold">
+                Reference documents
+              </summary>
+              <p className="mt-2">
+                <strong>Shipping policy.</strong> Free shipping applies at 5000
+                cents and above.
+              </p>
+              <p className="mt-2">
+                <strong>Release checklist.</strong> Record the safeguard and the
+                owner of partner verification.
+              </p>
+            </details>
+            {(run || session.corrupt) && (
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => start(true)}
+              >
+                Restart workday
+              </Button>
+            )}
+            {session.reports.length > 0 && (
+              <section
+                aria-labelledby="history-heading"
+                className="border-t border-stone-200 pt-3"
+              >
+                <h2 id="history-heading" className="font-semibold">
+                  Completed reports
+                </h2>
+                <ul className="mt-2 grid gap-2 text-sm">
+                  {session.reports.map((item) => (
+                    <li key={item.runId}>
+                      <button
+                        className="text-left text-emerald-900 underline underline-offset-4"
+                        onClick={() => setSelectedReport(item.runId)}
+                      >
+                        {item.title} ·{" "}
+                        {new Date(item.completedAt).toLocaleString()}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </aside>
+          <section
+            className="min-w-0 rounded-lg border border-stone-200 bg-white p-5 sm:p-7"
+            aria-busy={busy}
+          >
+            <h2
+              ref={heading}
+              tabIndex={-1}
+              className="mb-4 text-xl font-semibold focus-visible:outline-emerald-700"
+            >
+              {report
+                ? "Workday report"
+                : activeNode && activeNode.kind !== "end"
+                  ? activeNode.title
+                  : "Your first assignment"}
+            </h2>
+            {report ? (
+              <>
+                {run ? (
+                  <Button
+                    variant="outline"
+                    className="mb-4"
+                    onClick={() => setSelectedReport(undefined)}
+                  >
+                    Return to current workday
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    className="mb-4"
+                    disabled={busy || session.corrupt}
+                    onClick={() => start(false)}
+                  >
+                    Start another workday
+                  </Button>
+                )}
+                <ReportView report={report} />
+              </>
+            ) : activeNode && activeNode.kind !== "end" ? (
+              <>
+                <p role="status" className="mb-3 text-sm text-stone-600">
+                  {completedSteps} of 4 steps complete
+                </p>
+                <section
+                  aria-label="Inbox"
+                  className="mb-5 rounded-md bg-emerald-50 p-3 text-sm"
+                >
+                  <strong>Inbox · {activeNode.time}</strong>
+                  <p className="mt-1">{variant ?? activeNode.text}</p>
+                </section>
+                {demo && (
+                  <p className="mb-5 rounded-md border border-emerald-200 p-3 text-sm">
+                    {activeNode.kind === "brief" &&
+                      "Open the assignment to review the incorrect cutoff."}
+                    {activeNode.id === "review" &&
+                      "Flag the eligibility comparison and use subtotalCents >= 5000."}
+                    {activeNode.id === "message" &&
+                      "Use the shipping rule and assert paid, free, free in order."}
+                    {activeNode.kind === "event" &&
+                      "Choose a limited rollout, roll back on boundary-order errors, and assign Release Operations."}
+                    {activeNode.kind === "handoff" &&
+                      "Acknowledge the handoff to see the evidence behind your result."}
+                  </p>
+                )}
+                {activeNode.kind === "brief" && (
+                  <Button disabled={busy} onClick={() => submit("open")}>
+                    Open assignment
+                  </Button>
+                )}
+                {(activeNode.kind === "task" ||
+                  activeNode.kind === "event") && (
+                  <DeveloperTool
+                    key={activeNode.id}
+                    tool={activeNode.tool}
+                    repair={repair}
+                    disabled={busy}
+                    onSubmit={(payload) =>
+                      submit(
+                        activeNode.kind === "event" ? "decide" : "submit",
+                        payload,
+                      )
+                    }
+                  />
+                )}
+                {activeNode.kind === "handoff" && (
+                  <Button disabled={busy} onClick={() => submit("acknowledge")}>
+                    Acknowledge handoff
+                  </Button>
+                )}
+                {run && run.artifacts.length > 0 && (
+                  <details className="mt-6 border-t border-stone-200 pt-4 text-sm">
+                    <summary className="cursor-pointer font-semibold">
+                      Submitted work
+                    </summary>
+                    {run.artifacts.map((artifact) => (
+                      <div key={artifact.criterion} className="mt-3">
+                        <strong>{artifact.criterion}</strong>
+                        <ul className="list-disc pl-5">
+                          {artifact.values.map((value, index) => (
+                            <li key={index}>{value}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </details>
+                )}
+              </>
+            ) : session.corrupt ? (
+              <p>
+                This saved workday is unreadable or uses a different version.
+                Restart it from the task board to continue.
+              </p>
+            ) : (
+              <>
+                <p className="mb-4">
+                  Review a shipping bug, test a checkout change, and respond to
+                  a release decision.
+                </p>
+                <Button disabled={busy} onClick={() => start(false)}>
+                  Start workday
+                </Button>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}

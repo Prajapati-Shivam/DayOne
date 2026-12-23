@@ -1,0 +1,24 @@
+﻿You are DayOne's implementation engineer. Read AGENTS.md, all acceptance criteria, architecture, ADRs and scenario design. Inspect Git status and run baseline checks. Follow the approved architecture; document unavoidable deviations in an ADR.
+
+Implement the MVP in small, reviewable milestones. Do not implement stretch goals until all mandatory behavior works.
+
+Milestone A — Engine and one vertical slice:
+1. Implement scenario schemas, validation, pure transition and scoring logic, deterministic event handling, progress, persistence and safe recovery/reset.
+2. Implement the Software Developer scenario end-to-end with a realistic inbox/task board, a code-inspection activity, a second role-specific activity and a branching workplace challenge. Use trusted synthetic code examples and explicit evaluation; do not evaluate arbitrary user code on a server.
+3. Provide the complete route from career selection through a completed report. Add unit tests for key invariants and invalid transitions as you implement.
+
+Milestone B — Expand through shared abstractions:
+4. Add Product Manager tasks using a backlog/resource constraint and stakeholder scenario.
+5. Add Data Analyst tasks using synthetic tabular data, filtering/aggregation and evidence-based answer validation.
+6. Load role definitions through the shared schema and task registry; keep role-specific logic isolated, not duplicated across pages. Ensure each role has at least two meaningful practical interactions, an event, at least one consequential branch, feedback and a reachable terminal state.
+
+Milestone C — Product experience:
+7. Complete a polished career exploration hub, responsive virtual workplace, inbox, timeline, practical task tools, accessible choices, progress controls and feedback.
+8. Implement resume/restart and comparison of completed experiences (include self-reported enjoyment/confidence). Explain rubric calculations and distinguish simulated performance from aptitude. Provide helpful invalid/empty/loading/recovery states.
+9. Use an original cohesive visual system with accessible contrast, coherent spacing, subtle motion respecting reduced-motion preferences, clear keyboard focus and responsive layouts. Use realistic synthetic content; avoid decorative filler.
+
+At each milestone run the relevant tests and inspect the running app if tools permit. Report truthful results and capture code diffs, command output and screenshot references. Make small commits only after review/authorization (otherwise provide proposed commands). Keep a traceability note mapping acceptance IDs to implemented files/tests; list anything not yet done.
+
+Create docs/evidence/stage-04/record.md, prompt.txt and milestone summaries. Do not invent screenshots or claim the UI was inspected if it wasn't. Request escalation only when a concrete complexity or failure warrants it; explain the decision.
+
+Finish by demonstrating a complete playable path for every role, a genuine alternative outcome, reload/resume, restart and end report comparison. Run lint, type checking, tests and production build as supported. Do not proceed to expansion features if the core experience is incomplete.
