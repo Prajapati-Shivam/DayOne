@@ -1,0 +1,54 @@
+# Stage 5 acceptance traceability
+
+Results refer to the local production build and Vitest run. PASS means the indicated behavior was exercised by the named tests. NOT RUN marks a remaining check even when a related test passed. See the [QA issues](qa-issues.md) and [Stage 5 evidence](evidence/stage-05/record.md).
+
+## Test files
+
+[Q](../e2e/quality.spec.ts) · [A](../e2e/alternate.spec.ts) · [D](../e2e/developer.spec.ts) · [P](../e2e/planning.spec.ts) · [L](../e2e/design.spec.ts) · [S](../e2e/smoke.spec.ts) · [I](../lib/simulation/invariants.test.ts) · [E](../lib/simulation/engine.test.ts) · [U](../lib/simulation/planning.test.ts) · [V](../lib/simulation/design.test.ts)
+
+## Results
+
+| ID | Result | Files | Test or remaining check |
+| --- | --- | --- | --- |
+| AC-01 | PASS | Q | Six named workdays and duration |
+| AC-02 | PASS | A,D,P,L | Hub to 09:00 brief across the six roles |
+| AC-03 | NOT RUN | A,D | Inbox, timeline and task controls. Reference documents need a separate interaction check |
+| AC-04 | PASS | I,A | Locked steps and missing prerequisites |
+| AC-05 | PASS | A,D | First acceptance advances the board and unlocks task two |
+| AC-06 | PASS | D,A | Partner update after both artifacts and available responses |
+| AC-07 | PASS | I,E | Seeded variants and identical replay at every prefix |
+| AC-08 | PASS | I,E | Exact retries and terminal commands |
+| AC-09 | PASS | D | Guided Developer run and first-party report |
+| AC-10 | PASS | D,Q | Boundary preview and persisted inclusive repair |
+| AC-11 | PASS | Q,D,E | Message preview and missing cutoff correction |
+| AC-12 | PASS | D,E | Limited release and staging hold |
+| AC-13 | PASS | P,A | Six-point plan and zero remaining |
+| AC-14 | PASS | A,P,I | Empty, over-budget and dependency failures |
+| AC-15 | PASS | P,A | Stakeholder update and deferred work |
+| AC-16 | PASS | A,P | Keep or revise and reject an oversized revision |
+| AC-17 | PASS | P,A,U | Deduplicate and trim, then compare cleaned counts |
+| AC-18 | PASS | P,I | Empty filter, reset, missing and out-of-range input |
+| AC-19 | PASS | A,P | Chart text, regional rates and caveat |
+| AC-20 | PASS | A,P,U | Corrected denominator, hold or publish |
+| AC-21 | PASS | D | Event reload and saved work |
+| AC-22 | PASS | D | Cancel and confirm restart with isolated demo |
+| AC-23 | PASS | D,I | Unsupported save and malformed history |
+| AC-24 | PASS | D,A,P,L | Both handoffs and archived reports |
+| AC-25 | PASS | Q,I | Partial report feedback and bounded levels |
+| AC-26 | PASS | D,E | Skipped ratings, persistence and bounds |
+| AC-27 | PASS | D,P | Empty, one, repeat and mixed comparison |
+| AC-28 | NOT RUN | D | Storage unavailable on open. A write failure after a durable checkpoint needs a separate check |
+| AC-29 | NOT RUN | A,L,Q | Keyboard flows. Complete tab-order and focus restoration review pending |
+| AC-30 | FAIL | Q | Landing instructions below normal text contrast target |
+| AC-31 | NOT RUN | A,L,D | Narrow layouts and comparison. Full mobile and desktop review pending |
+| AC-32 | NOT RUN | S,D,P,L,A | Local production smoke passed. Release candidate verification pending |
+| AC-33 | NOT RUN | — | Cold-load mobile performance profile pending |
+| AC-34 | PASS | L,V | Observation links and impact |
+| AC-35 | PASS | L,V | Wireframe slots and missing or duplicate component rejection |
+| AC-36 | PASS | L,V | Both hierarchies and follow-up tests |
+| AC-37 | PASS | P,I | Channel validation and six hundred credits |
+| AC-38 | PASS | P,A,U | Pilot costs and recommendation |
+| AC-39 | PASS | P,A,U | Focused and split allocation |
+| AC-40 | PASS | L,V | Placement, overlap, bounds, rotation and circulation |
+| AC-41 | PASS | L,V | Route comparison and four versus five moves |
+| AC-42 | PASS | L,V | Six waiting cells or appointment pickup |

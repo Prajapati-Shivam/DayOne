@@ -1,0 +1,133 @@
+>>> npm.cmd run lint
+
+> dayone@0.1.0 lint
+> eslint .
+
+Exit 0
+>>> npm.cmd run format:check
+
+> dayone@0.1.0 format:check
+> prettier --check app components e2e lib test eslint.config.mjs next.config.ts package.json tsconfig.json vitest.config.mts playwright.config.ts postcss.config.mjs prettier.config.mjs components.json
+
+Checking formatting...
+All matched files use Prettier code style!
+Exit 0
+>>> npm.cmd run typecheck
+
+> dayone@0.1.0 typecheck
+> tsc --noEmit
+
+Exit 0
+>>> npm.cmd test
+
+> dayone@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <repo>
+
+
+ Test Files  6 passed (6)
+      Tests  33 passed (33)
+   Start at  22:36:55
+   Duration  20.86s (transform 1.07s, setup 4.81s, import 6.44s, tests 2.11s, environment 32.63s)
+
+Exit 0
+>>> npm.cmd run build
+
+> dayone@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 127ms
+- Experiments (use with caution):
+  · turbopackPluginRuntimeStrategy: "workerThreads"
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.0s
+  Running TypeScript ...
+  Finished TypeScript in 8.9s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/4) ...
+  Generating static pages using 3 workers (1/4)
+  Generating static pages using 3 workers (2/4)
+  Generating static pages using 3 workers (3/4)
+✓ Generating static pages using 3 workers (4/4) in 799ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /compare
+├ ƒ /report/[runId]
+└ ƒ /work/[slot]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+Exit 0
+PLAYWRIGHT_CHANNEL=chrome
+>>> npm.cmd run test:e2e
+
+> dayone@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 19 tests using 2 workers
+
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 e2e\design.spec.ts:39:9 › Layout tools at 320px › Designer changes the hierarchy with the keyboard (8.1s)
+  ok  2 e2e\alternate.spec.ts:57:5 › Product Manager keeps the original scope after rejecting an oversized revision (10.6s)
+  ok  3 e2e\design.spec.ts:82:9 › Layout tools at 320px › Architect places zones and responds to the capacity request (5.9s)
+  ok  4 e2e\alternate.spec.ts:109:5 › Data Analyst holds publication and sends a verification update (6.1s)
+  ok  5 e2e\design.spec.ts:39:9 › Layout tools at 1440px › Designer changes the hierarchy with the keyboard (6.0s)
+  ok  6 e2e\alternate.spec.ts:150:5 › Digital Marketer focuses the reduced budget on one audience (6.0s)
+  ok  7 e2e\design.spec.ts:82:9 › Layout tools at 1440px › Architect places zones and responds to the capacity request (9.2s)
+  ok  9 e2e\planning.spec.ts:58:5 › Product Manager revises a feasible plan after the support escalation (7.0s)
+  ok  8 e2e\developer.spec.ts:3:5 › guided Developer workday resumes after reload and archives both endings (17.7s)
+  ok 11 e2e\developer.spec.ts:131:5 › an unreadable save can be restarted without losing another slot (3.6s)
+  ok 10 e2e\planning.spec.ts:64:5 › Data Analyst cleans, charts, and publishes the corrected regional rate (8.3s)
+  ok 12 e2e\developer.spec.ts:167:5 › storage failure keeps the current workday playable with a warning (3.2s)
+  ok 14 e2e\developer.spec.ts:183:5 › restart confirms slot replacement and preserves the guided demo (5.9s)
+  ok 13 e2e\planning.spec.ts:112:5 › Digital Marketer compares pilot results and splits the reduced budget (9.6s)
+  ok 15 e2e\quality.spec.ts:14:5 › the hub offers six named workdays and honors reduced motion (2.9s)
+  ok 16 e2e\smoke.spec.ts:3:5 › production server renders the DayOne foundation page (4.2s)
+  ok 17 e2e\quality.spec.ts:49:5 › a stale tab reloads the accepted step and cannot overwrite the newer repair (4.6s)
+  ok 18 e2e\quality.spec.ts:86:5 › a weaker Developer answer produces actionable feedback and survives a direct report reload (2.7s)
+Instruction contrast {"foreground":"rgb(120, 128, 120)","background":"rgb(255, 254, 250)","size":"10px","ratio":4.0347391599673275}
+  x  19 e2e\quality.spec.ts:125:5 › normal-size landing page instructions meet the WCAG AA contrast threshold (1.3s)
+
+
+  1) e2e\quality.spec.ts:125:5 › normal-size landing page instructions meet the WCAG AA contrast threshold
+
+    Error: Normal text needs at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    4.0347391599673275
+
+      160 |     result.ratio,
+      161 |     "Normal text needs at least 4.5:1 contrast",
+    > 162 |   ).toBeGreaterThanOrEqual(4.5);
+          |     ^
+      163 | });
+      164 |
+        at <repo>\e2e\quality.spec.ts:162:5
+
+    Error Context: test-results\quality-normal-size-landin-46133--WCAG-AA-contrast-threshold\error-context.md
+
+  1 failed
+    e2e\quality.spec.ts:125:5 › normal-size landing page instructions meet the WCAG AA contrast threshold
+  18 passed (1.3m)
+Exit 1

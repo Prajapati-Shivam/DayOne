@@ -1,0 +1,17 @@
+﻿Act as an independent QA engineer for DayOne. Read AGENTS.md, architecture, acceptance criteria, implementation summaries and source code. Inspect Git status; do not change product scope. Begin by running the current test/lint/build checks and record actual results.
+
+Create or expand automated tests with deterministic fixtures and meaningful assertions. Cover:
+- schema validation: missing refs, duplicate IDs, dangling branches, unreachable objectives, cycles, invalid weights and invalid task data;
+- engine behavior: prerequisites, disallowed actions, valid transitions, seeded events, alternate branches, terminal states, repeated submissions, score bounds, optional tasks and actionable feedback;
+- role task adapters: developer answers and invalid inputs, backlog budget/dependency constraints, data filters/aggregations and empty/invalid datasets;
+- persistence: reload/resume, restart, corrupted or incompatible saved state and completed experience history;
+- UI integration: career selection, inbox tasks, timeline/progress, branch results, reports, comparison and user-visible errors;
+- end-to-end flows: complete all three roles, exercise at least one alternate branch, resume midway, restart and compare reports;
+- accessibility: keyboard operation, focus, semantic labels, contrast and reduced-motion checks where supported; responsive mobile/desktop viewport tests;
+- release smoke tests and deterministic CI behavior.
+
+Use independent expected values rather than copying implementation outputs as assertions. Include negative and boundary cases. Do not weaken tests, hide failures, or mock away the actual core behavior just to pass. If a defect is found, record the reproducible issue, failing test and expected/observed result in docs/qa-issues.md; reserve substantial fixes for Stage 6. Report framework limitations and tests that cannot run. Capture coverage only if measured, and explain what it excludes.
+
+Update docs/test-strategy.md and create docs/traceability.md mapping every acceptance ID to test names/files and actual PASS/FAIL/NOT RUN status. Save sanitized test logs and reports plus docs/evidence/stage-05/record.md and prompt.txt. Include command exit codes, counts only from output, and suggestions for prioritizing failures.
+
+Finish with the highest-risk gaps and clear instructions to reproduce them. Keep failing tests genuine and visible; CI should not be configured to silently ignore them.

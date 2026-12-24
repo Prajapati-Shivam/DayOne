@@ -1,6 +1,6 @@
 # Verification strategy
 
-These checks are planned. The [milestone map](implementation-plan.md) assigns each acceptance criterion. Record actual results, commands, environment and failures as the corresponding stages run.
+The [milestone map](implementation-plan.md) assigns each acceptance criterion. The [Stage 5 traceability table](traceability.md) records local verification and remaining checks. See [QA issues](qa-issues.md) for reproducible failures.
 
 ## Deterministic fixtures
 
@@ -28,9 +28,15 @@ Use one [synthetic day](scenario-design.md) per role, seed 0 for the demo, and f
 
 Use a production preview served locally over HTTP. Record host CPU, OS and pinned Chromium version. Use a mobile viewport of 390×844 CSS pixels, device scale factor 2, touch emulation, 4× CPU slowdown, 150 ms added latency, 1.6 Mbit/s download and 750 kbit/s upload. Use a new context and disabled cache for each of five runs. Measure from navigation start to the first painted frame with all six cards and usable Start controls after slot resolution, using a browser timing mark and a follow-up click check. Report every value, median and worst. Proposed AC-33 gate is median at or below 3,000 ms. Repeat on the same profile for comparisons. Record departures from this proposed profile and treat unavailable measurements as unverified.
 
-## Planned commands and CI
+## Stage 5 checks and limits
 
-Stage 3 will establish and verify commands. Use npm with a committed lockfile and the same pinned Node version in development and GitHub Actions. Candidate baseline from this workspace is Node 24.11.1 with npm 11.6.2. Verify tool compatibility during setup.
+Run `npm test` for graph, transition, adapter, report and component tests. The invariant suite uses fixed identities and a two-message fixture to check seeded replay. Version 1 uses exactly two Boolean checks per criterion. The validator rejects additional weight fields. The six production workdays have no optional tasks. The reflection tests cover optional ratings.
+
+The production suite uses a fresh Playwright context for each test. The alternate planning paths use keyboard input at 320×740 with reduced motion. The design paths run at both 320×740 and 1440×900. The quality suite checks task focus, stale-tab writes, partial credit, deep report links and computed contrast. The storage failure test disables IndexedDB before opening a workday. Additional checks for a failed commit during an active run, screen-reader output and complete keyboard traversal remain open.
+
+## Commands and CI
+
+The local checks use Node 24 and the committed lockfile. GitHub Actions runs the same scripts on Ubuntu 24.04 with Chrome. The release checks use direct Next.js paths for workplaces and reports.
 
 1. Install with `npm ci`. CI uses the Chrome browser included on the GitHub-hosted Ubuntu 24.04 runner.
 2. Run `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm test` in non-watch mode.
