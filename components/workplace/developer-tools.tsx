@@ -14,40 +14,7 @@ import {
 } from "@/lib/simulation/developer";
 import type { Payload } from "@/lib/simulation/engine";
 
-export function SelectField({
-  label,
-  name,
-  options,
-  initial = "",
-}: {
-  label: string;
-  name: string;
-  options: Record<string, string>;
-  initial?: string;
-}) {
-  return (
-    <label className="grid gap-1.5 text-sm font-medium">
-      {label}
-      <select
-        name={name}
-        defaultValue={initial}
-        required
-        className="rounded-md border border-stone-400 bg-white p-2.5"
-      >
-        {!initial && (
-          <option value="" disabled>
-            Select an option
-          </option>
-        )}
-        {Object.entries(options).map(([value, title]) => (
-          <option key={value} value={value}>
-            {title}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
+import { SelectField } from "./fields";
 
 export function DeveloperTool({
   tool,

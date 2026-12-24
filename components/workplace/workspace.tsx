@@ -24,8 +24,11 @@ import {
 } from "@/lib/simulation/storage";
 import { DeveloperTool } from "./developer-tools";
 import { AnalystTool, MarketingTool, ProductTool } from "./planning-tools";
+import { ArchitectTool, DesignerTool } from "./design-tools";
 
-const planningTools = {
+const roleTools = {
+  architect: ArchitectTool,
+  designer: DesignerTool,
   analyst: AnalystTool,
   marketing: MarketingTool,
   product: ProductTool,
@@ -106,7 +109,7 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
   const demo = slot === "developer-demo";
   const role = demo ? "developer" : slot;
   const { scenario, references, summary } = careers[role];
-  const RoleTool = role === "developer" ? null : planningTools[role];
+  const RoleTool = role === "developer" ? null : roleTools[role];
   const [session, setSession] = useState<Session | null>(null);
   const [memoryOnly, setMemoryOnly] = useState(false);
   const [busy, setBusy] = useState(false);

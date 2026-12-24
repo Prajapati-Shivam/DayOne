@@ -45,3 +45,21 @@ The first browser run timed out on exact label locators for select elements. A r
 Production browser screenshots. [Product Manager](product-workspace.png) · [Data Analyst](analyst-workspace.png) · [Digital Marketer](marketing-workspace.png).
 
 **Gate** — Milestone 4B verified locally. UI/UX Designer, Architect, reflection ratings and comparison remain pending.
+
+## Milestone 4C · Design workdays
+
+The six-profession catalog now includes both design roles. These workdays use the existing transition engine, browser storage and report flow. The branch previews and reports retain the selected arrangement, trade-off and follow-up. This milestone builds on commit `f0df4d1`.
+
+| Acceptance IDs | Observed coverage |
+| --- | --- |
+| AC-34–36 | The Designer links two observations to screen elements and impacts, assembles a three-slot mobile wireframe, and previews both revised hierarchies. The browser check rejects an incomplete frame. The engine rejects duplicate components. |
+| AC-40–42 | The Architect places three zones, compares the west and north reception routes, and expands waiting or proposes appointment pickup. Engine checks cover rotation, bounds, circulation, overlap and edge access. The browser check corrects an overlapping placement. |
+| AC-29–31 | Both design workdays use keyboard input at 320×740 and 1440×900. The browser suite checks page width at editing, decision and report steps. Full accessibility and comparison review remains pending. |
+
+The first parallel verification run timed out in the landing-page component test. A standalone run passed all 15 Vitest tests without altering the timeout. The first browser run passed all 10 tests. Inspection of the mobile screenshot showed a clipped long option, so the shared select control now displays the full selected text below the field on smaller screens.
+
+The Designer preview initially duplicated the original layout when tracking remained primary. The revised preview places support next to shipment status and distinguishes the primary action from the secondary action. The report records both the order and the primary action. [Designer preview](designer-workspace.png) · [Architect capacity decision](architect-workspace.png).
+
+The final sequential run exited 0 for `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (15 tests in 5 files), `npm run build` and `npm run test:e2e` with `PLAYWRIGHT_CHANNEL=chrome` (10 passed in 46.7 seconds). Screenshots were copied from that run.
+
+**Gate** — Milestone 4C verified locally. Stage 4D covers reflection, comparison and integrated hub behavior.

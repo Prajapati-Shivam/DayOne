@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   acceptedPlan,
@@ -32,50 +32,7 @@ import {
   pilotReasons,
   recommendations,
 } from "@/lib/simulation/marketing";
-import type { Payload } from "@/lib/simulation/engine";
-import { SelectField } from "./developer-tools";
-
-type ToolProps = {
-  tool: string;
-  previous: ReadonlyMap<string, Payload>;
-  disabled: boolean;
-  onSubmit: (payload: Payload) => void;
-};
-
-function WorkForm({
-  children,
-  disabled,
-  onSubmit,
-  action = "Submit work",
-}: {
-  children: ReactNode;
-  disabled: boolean;
-  onSubmit: ToolProps["onSubmit"];
-  action?: string;
-}) {
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    onSubmit(
-      Object.fromEntries(
-        [...new FormData(event.currentTarget)].map(([key, value]) => [
-          key,
-          String(value),
-        ]),
-      ),
-    );
-  }
-  return (
-    <form onSubmit={submit}>
-      <fieldset className="grid gap-5" disabled={disabled}>
-        <legend className="sr-only">Submit work</legend>
-        {children}
-        <Button type="submit" className="justify-self-start">
-          {action}
-        </Button>
-      </fieldset>
-    </form>
-  );
-}
+import { SelectField, WorkForm, type ToolProps } from "./fields";
 
 function NumberField({ label, name }: { label: string; name: string }) {
   return (

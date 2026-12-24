@@ -1,4 +1,6 @@
 import { analyst } from "./analyst";
+import { architect } from "./architect";
+import { designer } from "./designer";
 import { developer } from "./developer";
 import type { Scenario } from "./engine";
 import { marketing } from "./marketing";
@@ -12,6 +14,38 @@ type Career = {
 };
 
 export const careers = {
+  designer: {
+    scenario: designer,
+    summary:
+      "Diagnose tracking problems, assemble a mobile wireframe, and respond to client feedback.",
+    minutes: 15,
+    references: [
+      {
+        title: "Tracking brief",
+        text: "Show the shipment state in words and make help easy to find.",
+      },
+      {
+        title: "Usability review",
+        text: "Connect each observation to the control that caused difficulty and the customer's goal.",
+      },
+    ],
+  },
+  architect: {
+    scenario: architect,
+    summary:
+      "Lay out a parcel kiosk, compare access routes, and address a request for more waiting space.",
+    minutes: 15,
+    references: [
+      {
+        title: "Concept grid",
+        text: "The entrance is at row 1, column 1. Keep the first row and column clear. Waiting and reception each need a shared edge with this strip.",
+      },
+      {
+        title: "Zone sizes",
+        text: "Waiting is 2×2. Reception and storage are 2×1. Horizontal means the longer edge runs across columns.",
+      },
+    ],
+  },
   developer: {
     scenario: developer,
     summary:

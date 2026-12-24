@@ -1,0 +1,90 @@
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import type { Payload } from "@/lib/simulation/engine";
+
+export function SelectField({
+  label,
+  name,
+  options,
+  initial = "",
+}: {
+  label: string;
+  name: string;
+  options: Record<string, string>;
+  initial?: string;
+}) {
+  const [selected, setSelected] = useState(initial);
+  return (
+    <label className="grid min-w-0 gap-1.5 text-sm font-medium">
+      {label}
+      <select
+        name={name}
+        value={selected}
+        onChange={(event) => setSelected(event.target.value)}
+        required
+        className="w-full min-w-0 rounded-md border border-stone-400 bg-white p-2.5"
+      >
+        {!initial && (
+          <option value="" disabled>
+            Select an option
+          </option>
+        )}
+        {Object.entries(options).map(([value, title]) => (
+          <option key={value} value={value}>
+            {title}
+          </option>
+        ))}
+      </select>
+      {options[selected]?.length > 24 && (
+        <span
+          aria-hidden="true"
+          className="font-normal text-stone-700 sm:hidden"
+        >
+          {options[selected]}
+        </span>
+      )}
+    </label>
+  );
+}
+
+export type ToolProps = {
+  tool: string;
+  previous: ReadonlyMap<string, Payload>;
+  disabled: boolean;
+  onSubmit: (payload: Payload) => void;
+};
+
+export function WorkForm({
+  children,
+  disabled,
+  onSubmit,
+  action = "Submit work",
+}: {
+  children: ReactNode;
+  disabled: boolean;
+  onSubmit: ToolProps["onSubmit"];
+  action?: string;
+}) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    onSubmit(
+      Object.fromEntries(
+        [...new FormData(event.currentTarget)].map(([key, value]) => [
+          key,
+          String(value),
+        ]),
+      ),
+    );
+  }
+  return (
+    <form onSubmit={submit}>
+      <fieldset className="grid gap-5" disabled={disabled}>
+        <legend className="sr-only">Submit work</legend>
+        {children}
+        <Button type="submit" className="justify-self-start">
+          {action}
+        </Button>
+      </fieldset>
+    </form>
+  );
+}
