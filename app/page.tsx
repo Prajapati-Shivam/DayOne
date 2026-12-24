@@ -198,7 +198,7 @@ export default function Home() {
       <CareerHub
         cards={Object.entries(careers).map(
           ([slot, { scenario, summary, minutes }]) => ({
-            slot,
+            slot: slot as keyof typeof careers,
             role: scenario.role,
             summary,
             minutes,

@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,11 +44,11 @@ export function DeveloperTool({
   }
   return (
     <form onSubmit={submit}>
-      <fieldset disabled={disabled} className="grid gap-5">
+      <fieldset disabled={disabled} className="grid min-w-0 gap-5">
         <legend className="sr-only">Submit work</legend>
         {tool === "codeReview" && (
           <>
-            <pre className="overflow-x-auto rounded-md bg-emerald-950 p-4 text-sm text-white">
+            <pre className="rounded-xl bg-emerald-950 p-4 text-xs leading-relaxed break-words whitespace-pre-wrap text-white sm:p-5 sm:text-sm">
               <code>{`function qualifies(subtotalCents) {\n  return subtotalCents > 5000;\n}`}</code>
             </pre>
             <SelectField
@@ -57,24 +61,23 @@ export function DeveloperTool({
             />
             <label className="grid gap-1.5 text-sm font-medium">
               Proposed repair
-              <select
-                className="rounded-md border border-stone-400 bg-white p-2.5"
+              <NativeSelect
                 name="repair"
                 value={proposal}
                 onChange={(event) => setProposal(event.target.value as Repair)}
               >
                 {Object.entries(repairs).map(([value, title]) => (
-                  <option key={value} value={value}>
+                  <NativeSelectOption key={value} value={value}>
                     {title}
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-sm [&_td]:px-1.5 [&_th]:px-1.5 sm:[&_td]:px-3 sm:[&_th]:px-3">
               <caption className="mb-2 text-left font-semibold">
                 Eligibility preview
               </caption>
-              <thead>
+              <thead className="bg-stone-100 [&_th]:py-3">
                 <tr>
                   <th scope="col">Subtotal</th>
                   <th scope="col">Original</th>
@@ -84,7 +87,7 @@ export function DeveloperTool({
               <tbody>
                 {orders.map((cents) => (
                   <tr key={cents} className="border-t border-stone-200">
-                    <th scope="row" className="py-2 font-normal">
+                    <th scope="row" className="py-3 font-normal">
                       {cents}¢
                     </th>
                     <td>{shippingLabel(qualifies("strictGreater", cents))}</td>
@@ -99,17 +102,18 @@ export function DeveloperTool({
           <>
             <label className="grid gap-1.5 text-sm font-medium">
               Show the free-shipping message
-              <select
-                className="rounded-md border border-stone-400 bg-white p-2.5"
+              <NativeSelect
                 name="message"
                 value={messageRule}
                 onChange={(event) => setMessageRule(event.target.value)}
               >
-                <option value="rule">
+                <NativeSelectOption value="rule">
                   When the shipping rule returns eligible
-                </option>
-                <option value="always">For every order</option>
-              </select>
+                </NativeSelectOption>
+                <NativeSelectOption value="always">
+                  For every order
+                </NativeSelectOption>
+              </NativeSelect>
             </label>
             <div className="grid gap-3">
               {orders.map((cents) => (

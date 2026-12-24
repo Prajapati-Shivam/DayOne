@@ -1,5 +1,10 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,13 +43,7 @@ function NumberField({ label, name }: { label: string; name: string }) {
   return (
     <label className="grid gap-1.5 text-sm font-medium">
       {label}
-      <input
-        className="min-w-0 rounded-md border border-stone-400 p-2.5"
-        name={name}
-        type="number"
-        step="any"
-        required
-      />
+      <Input name={name} type="number" step="any" required />
     </label>
   );
 }
@@ -143,15 +142,18 @@ export function ProductTool({ tool, previous, disabled, onSubmit }: ToolProps) {
         <>
           <label className="grid gap-2 text-sm font-medium">
             Release response
-            <select
-              className="rounded-md border border-stone-400 p-2.5"
+            <NativeSelect
               name="choice"
               value={branch}
               onChange={(event) => setBranch(event.target.value)}
             >
-              <option value="keep">Keep the original plan</option>
-              <option value="revise">Revise the plan</option>
-            </select>
+              <NativeSelectOption value="keep">
+                Keep the original plan
+              </NativeSelectOption>
+              <NativeSelectOption value="revise">
+                Revise the plan
+              </NativeSelectOption>
+            </NativeSelect>
           </label>
           {branch === "revise" ? (
             <PlanPicker items={items} change={setItems} revised />
@@ -213,16 +215,15 @@ function DeliveryTable() {
       </fieldset>
       <label className="grid gap-2 text-sm font-medium">
         Filter region
-        <select
-          className="rounded-md border border-stone-400 p-2.5"
+        <NativeSelect
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
         >
-          <option value="">All regions</option>
-          <option>East</option>
-          <option>West</option>
-          <option>North</option>
-        </select>
+          <NativeSelectOption value="">All regions</NativeSelectOption>
+          <NativeSelectOption>East</NativeSelectOption>
+          <NativeSelectOption>West</NativeSelectOption>
+          <NativeSelectOption>North</NativeSelectOption>
+        </NativeSelect>
       </label>
       {filter && (
         <Button
@@ -322,15 +323,18 @@ export function AnalystTool({ tool, previous, disabled, onSubmit }: ToolProps) {
         <>
           <label className="grid gap-2 text-sm font-medium">
             Chart metric
-            <select
-              className="rounded-md border border-stone-400 p-2.5"
+            <NativeSelect
               name="metric"
               value={metric}
               onChange={(event) => setMetric(event.target.value)}
             >
-              <option value="rate">Late rate (%)</option>
-              <option value="volume">Late delivery count</option>
-            </select>
+              <NativeSelectOption value="rate">
+                Late rate (%)
+              </NativeSelectOption>
+              <NativeSelectOption value="volume">
+                Late delivery count
+              </NativeSelectOption>
+            </NativeSelect>
           </label>
           <figure
             aria-label={
@@ -418,16 +422,19 @@ function CampaignAllocation({ budget }: { budget: number }) {
           />
           <label className="grid gap-1.5 text-sm font-medium">
             {packages[key].label} allocation
-            <select
-              className="rounded-md border border-stone-400 p-2.5"
+            <NativeSelect
               name={key}
               value={credits}
               onChange={(event) => setCredits(event.target.value)}
             >
-              <option value="0">No package</option>
-              <option value="150">Half package · 150 credits</option>
-              <option value="300">Full package · 300 credits</option>
-            </select>
+              <NativeSelectOption value="0">No package</NativeSelectOption>
+              <NativeSelectOption value="150">
+                Half package · 150 credits
+              </NativeSelectOption>
+              <NativeSelectOption value="300">
+                Full package · 300 credits
+              </NativeSelectOption>
+            </NativeSelect>
           </label>
         </fieldset>
       ))}

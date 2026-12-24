@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Check, ChevronLeft, Clock3, Inbox, LockKeyhole } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { careers, type WorkspaceSlot } from "@/lib/simulation/catalog";
 import { selectedRepair } from "@/lib/simulation/developer";
 import {
@@ -237,15 +239,18 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-5">
         <Link
           href="/#professions"
-          className="font-semibold text-emerald-900 underline underline-offset-4"
+          className="inline-flex items-center gap-2 font-semibold text-emerald-900 hover:underline"
         >
+          <ChevronLeft size={18} aria-hidden="true" />
           DayOne · Careers
         </Link>
         <span className="text-sm text-stone-600">
           Harbor Parcel{demo && " · Guided demo"}
         </span>
       </header>
-      <h1 className="m-0 mb-4 text-4xl sm:text-6xl">{scenario.role}</h1>
+      <h1 className="m-0 mb-3 font-serif text-4xl tracking-tight sm:text-5xl">
+        {scenario.role}
+      </h1>
       <p className="mb-5 text-sm text-stone-700">
         Progress and reports are stored in this browser.
       </p>
@@ -264,33 +269,48 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
       )}
       {!session && <p role="status">Opening your workspace…</p>}
       {session && (
-        <div className="grid items-start gap-6 md:grid-cols-[15rem_minmax(0,1fr)]">
-          <aside className="grid gap-5 rounded-lg border border-stone-200 bg-white p-5">
+        <div className="grid items-start gap-6 md:grid-cols-[17rem_minmax(0,1fr)]">
+          <Card role="complementary" className="gap-5 p-5">
             <section aria-labelledby="timeline-heading">
               <h2 id="timeline-heading" className="font-semibold">
                 Task board and timeline
               </h2>
-              <ol className="mt-3 grid gap-2 text-sm">
+              <ol className="mt-4 grid gap-2 text-sm">
                 {timeline.map(
                   (node) =>
                     node.kind !== "end" && (
                       <li
                         key={node.id}
+                        className="grid grid-cols-[1.5rem_1fr] gap-3 rounded-lg p-2 aria-[current=step]:bg-emerald-50 aria-[current=step]:text-emerald-950"
                         aria-current={
                           node.id === activeNode?.id ? "step" : undefined
                         }
                       >
-                        <span>
-                          {node.time} · {node.title}
+                        <span
+                          className="grid size-6 place-items-center rounded-full bg-stone-100 text-stone-600"
+                          aria-hidden="true"
+                        >
+                          {report || visited.includes(node.id) ? (
+                            <Check size={16} className="text-emerald-800" />
+                          ) : node.id === activeNode?.id ? (
+                            <Clock3 size={16} className="text-emerald-800" />
+                          ) : (
+                            <LockKeyhole size={14} />
+                          )}
                         </span>
-                        <br />
-                        <span className="text-stone-600">
-                          {report || visited.includes(node.id)
-                            ? "Complete"
-                            : node.id === activeNode?.id
-                              ? "Current step"
-                              : "Locked until the preceding step is complete"}
-                        </span>
+                        <div>
+                          <span className="font-semibold">
+                            {node.time} · {node.title}
+                          </span>
+                          <br />
+                          <span className="text-xs leading-relaxed text-muted-foreground">
+                            {report || visited.includes(node.id)
+                              ? "Complete"
+                              : node.id === activeNode?.id
+                                ? "Current step"
+                                : "Locked until the preceding step is complete"}
+                          </span>
+                        </div>
                       </li>
                     ),
                 )}
@@ -338,15 +358,12 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
                 </ul>
               </section>
             )}
-          </aside>
-          <section
-            className="min-w-0 rounded-lg border border-stone-200 bg-white p-5 sm:p-7"
-            aria-busy={busy}
-          >
+          </Card>
+          <Card className="min-w-0 gap-0 p-5 sm:p-7" aria-busy={busy}>
             <h2
               ref={heading}
               tabIndex={-1}
-              className="mb-4 text-xl font-semibold focus-visible:outline-emerald-700"
+              className="mb-4 text-2xl font-semibold tracking-tight focus-visible:outline-emerald-700"
             >
               {report
                 ? "Workday report"
@@ -406,9 +423,12 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
                 </p>
                 <section
                   aria-label="Inbox"
-                  className="mb-5 rounded-md bg-emerald-50 p-3 text-sm"
+                  className="mb-5 rounded-lg border border-emerald-100 bg-emerald-50 p-4 text-sm leading-relaxed"
                 >
-                  <strong>Inbox · {activeNode.time}</strong>
+                  <strong className="flex items-center gap-2 text-emerald-900">
+                    <Inbox size={18} aria-hidden="true" /> Inbox ·{" "}
+                    {activeNode.time}
+                  </strong>
                   <p className="mt-1">{variant ?? activeNode.text}</p>
                 </section>
                 {demo && (
@@ -499,7 +519,7 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
                 </Button>
               </>
             )}
-          </section>
+          </Card>
         </div>
       )}
     </main>

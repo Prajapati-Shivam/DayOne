@@ -4,13 +4,13 @@ import type { ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex min-h-10 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-slate-950 text-white hover:bg-slate-800",
+        default: "bg-primary text-primary-foreground hover:bg-emerald-900",
         outline:
-          "border border-slate-300 bg-white text-slate-900 hover:bg-slate-50",
+          "border border-input bg-white text-foreground hover:bg-emerald-50",
       },
     },
     defaultVariants: { variant: "default" },
@@ -31,6 +31,7 @@ export function Button({
   const Component = asChild ? Slot : "button";
   return (
     <Component
+      data-slot="button"
       className={cn(buttonVariants({ variant }), className)}
       {...props}
     />

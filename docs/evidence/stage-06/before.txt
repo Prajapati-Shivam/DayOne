@@ -1,0 +1,174 @@
+> dayone@0.1.0 test:e2e
+> playwright test e2e/quality.spec.ts -g contrast threshold|link buttons|Developer review --workers=1
+
+[WebServer] (node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Instruction contrast {"foreground":"rgb(120, 128, 120)","background":"rgb(255, 254, 250)","size":"10px","ratio":4.0347391599673275}
+  x  1 e2e\quality.spec.ts:125:5 › normal-size landing page instructions meet the WCAG AA contrast threshold (3.5s)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Button contrast Find your first day {"foreground":"rgb(23, 34, 30)","background":"rgb(23, 70, 50)","size":"13px","ratio":1.5253645855001359}
+Button contrast Open UI/UX Designer workspace {"foreground":"rgb(23, 34, 30)","background":"lab(1.76974 1.32743 -9.28855)","size":"14px","ratio":1.2324483292446726}
+Button contrast Open Architect workspace {"foreground":"rgb(23, 34, 30)","background":"lab(1.76974 1.32743 -9.28855)","size":"14px","ratio":1.2324483292446726}
+Button contrast Open Developer workspace {"foreground":"rgb(23, 34, 30)","background":"lab(1.76974 1.32743 -9.28855)","size":"14px","ratio":1.2324483292446726}
+Button contrast Open Product Manager workspace {"foreground":"rgb(23, 34, 30)","background":"lab(1.76974 1.32743 -9.28855)","size":"14px","ratio":1.2324483292446726}
+Button contrast Open Data Analyst workspace {"foreground":"rgb(23, 34, 30)","background":"lab(1.76974 1.32743 -9.28855)","size":"14px","ratio":1.2324483292446726}
+Button contrast Open Digital Marketer workspace {"foreground":"rgb(23, 34, 30)","background":"lab(1.76974 1.32743 -9.28855)","size":"14px","ratio":1.2324483292446726}
+  x  2 e2e\quality.spec.ts:171:5 › link buttons retain readable labels on the career hub (3.7s)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Selected field contrast {"foreground":"rgb(23, 34, 30)","background":"rgb(255, 255, 255)","size":"14px","ratio":16.355265664789478}
+  ok 3 e2e\quality.spec.ts:184:5 › the Developer review keeps the selected field readable and keyboard accessible (3.2s)
+
+
+  1) e2e\quality.spec.ts:125:5 › normal-size landing page instructions meet the WCAG AA contrast threshold
+
+    Error: Normal text needs at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    4.0347391599673275
+
+      140 |     result.ratio,
+      141 |     "Normal text needs at least 4.5:1 contrast",
+    > 142 |   ).toBeGreaterThanOrEqual(4.5);
+          |     ^
+      143 | });
+      144 |
+      145 | async function measureContrast(target: Locator) {
+        at <repo>\e2e\quality.spec.ts:142:5
+
+    Error Context: test-results\quality-normal-size-landin-46133--WCAG-AA-contrast-threshold\error-context.md
+
+  2) e2e\quality.spec.ts:171:5 › link buttons retain readable labels on the career hub ─────────────
+
+    Error: Primary link labels need at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.5253645855001359
+
+      178 |     const result = await measureContrast(button);
+      179 |     console.log("Button contrast", await button.innerText(), JSON.stringify(result));
+    > 180 |     expect.soft(result.ratio, "Primary link labels need at least 4.5:1 contrast").toBeGreaterThanOrEqual(4.5);
+          |                                                                                   ^
+      181 |   }
+      182 | });
+      183 |
+        at <repo>\e2e\quality.spec.ts:180:83
+
+    Error: Primary link labels need at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.2324483292446726
+
+      178 |     const result = await measureContrast(button);
+      179 |     console.log("Button contrast", await button.innerText(), JSON.stringify(result));
+    > 180 |     expect.soft(result.ratio, "Primary link labels need at least 4.5:1 contrast").toBeGreaterThanOrEqual(4.5);
+          |                                                                                   ^
+      181 |   }
+      182 | });
+      183 |
+        at <repo>\e2e\quality.spec.ts:180:83
+
+    Error: Primary link labels need at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.2324483292446726
+
+      178 |     const result = await measureContrast(button);
+      179 |     console.log("Button contrast", await button.innerText(), JSON.stringify(result));
+    > 180 |     expect.soft(result.ratio, "Primary link labels need at least 4.5:1 contrast").toBeGreaterThanOrEqual(4.5);
+          |                                                                                   ^
+      181 |   }
+      182 | });
+      183 |
+        at <repo>\e2e\quality.spec.ts:180:83
+
+    Error: Primary link labels need at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.2324483292446726
+
+      178 |     const result = await measureContrast(button);
+      179 |     console.log("Button contrast", await button.innerText(), JSON.stringify(result));
+    > 180 |     expect.soft(result.ratio, "Primary link labels need at least 4.5:1 contrast").toBeGreaterThanOrEqual(4.5);
+          |                                                                                   ^
+      181 |   }
+      182 | });
+      183 |
+        at <repo>\e2e\quality.spec.ts:180:83
+
+    Error: Primary link labels need at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.2324483292446726
+
+      178 |     const result = await measureContrast(button);
+      179 |     console.log("Button contrast", await button.innerText(), JSON.stringify(result));
+    > 180 |     expect.soft(result.ratio, "Primary link labels need at least 4.5:1 contrast").toBeGreaterThanOrEqual(4.5);
+          |                                                                                   ^
+      181 |   }
+      182 | });
+      183 |
+        at <repo>\e2e\quality.spec.ts:180:83
+
+    Error: Primary link labels need at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.2324483292446726
+
+      178 |     const result = await measureContrast(button);
+      179 |     console.log("Button contrast", await button.innerText(), JSON.stringify(result));
+    > 180 |     expect.soft(result.ratio, "Primary link labels need at least 4.5:1 contrast").toBeGreaterThanOrEqual(4.5);
+          |                                                                                   ^
+      181 |   }
+      182 | });
+      183 |
+        at <repo>\e2e\quality.spec.ts:180:83
+
+    Error: Primary link labels need at least 4.5:1 contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4.5
+    Received:    1.2324483292446726
+
+      178 |     const result = await measureContrast(button);
+      179 |     console.log("Button contrast", await button.innerText(), JSON.stringify(result));
+    > 180 |     expect.soft(result.ratio, "Primary link labels need at least 4.5:1 contrast").toBeGreaterThanOrEqual(4.5);
+          |                                                                                   ^
+      181 |   }
+      182 | });
+      183 |
+        at <repo>\e2e\quality.spec.ts:180:83
+
+    Error Context: test-results\quality-link-buttons-retai-f15f5-le-labels-on-the-career-hub\error-context.md
+
+  2 failed
+    e2e\quality.spec.ts:125:5 › normal-size landing page instructions meet the WCAG AA contrast threshold
+    e2e\quality.spec.ts:171:5 › link buttons retain readable labels on the career hub ──────────────
+  1 passed (31.4s)

@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import type { Report } from "@/lib/simulation/engine";
@@ -72,18 +76,17 @@ function ReflectionForm({
           {(["enjoyment", "confidence"] as const).map((name) => (
             <label key={name} className="grid gap-1 text-sm font-medium">
               {name === "enjoyment" ? "Enjoyment" : "Confidence"}
-              <select
+              <NativeSelect
                 name={name}
                 defaultValue={report.reflection[name] ?? ""}
-                className="w-full rounded-md border border-stone-400 bg-white p-2"
               >
-                <option value="">Skipped</option>
+                <NativeSelectOption value="">Skipped</NativeSelectOption>
                 {[1, 2, 3, 4, 5].map((value) => (
-                  <option key={value} value={value}>
+                  <NativeSelectOption key={value} value={value}>
                     {value}/5
-                  </option>
+                  </NativeSelectOption>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           ))}
         </div>

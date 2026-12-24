@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -83,20 +87,19 @@ function ReportPicker({
   return (
     <label className="grid min-w-0 gap-2 font-medium">
       {label}
-      <select
-        className="w-full min-w-0 rounded-md border border-stone-400 bg-white p-3 text-sm"
+      <NativeSelect
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
         {reports.map(
           (report, index) =>
             report.runId !== exclude && (
-              <option key={report.runId} value={report.runId}>
+              <NativeSelectOption key={report.runId} value={report.runId}>
                 {index + 1}. {reportLabel(report)}
-              </option>
+              </NativeSelectOption>
             ),
         )}
-      </select>
+      </NativeSelect>
     </label>
   );
 }

@@ -1,0 +1,15 @@
+﻿Act as DayOne's debugging engineer. Read AGENTS.md, architecture, QA issues, traceability and Stage 5 evidence. Inspect Git status and preserve existing changes. Prioritize reproducible, user-impacting problems over speculative refactors.
+
+For each confirmed issue:
+1. Identify the acceptance criterion and record exact reproduction steps, expected behavior and actual observed behavior.
+2. Reproduce it with a targeted failing test or a genuine manual scenario; preserve original logs/screenshots where available.
+3. Trace the relevant code and state/data flow. State a concise evidence-backed root cause, distinguish hypotheses from confirmed facts.
+4. Apply the smallest safe correction consistent with architecture. Avoid weakening validation or test assertions.
+5. Add or retain a regression test that fails before the fix and passes afterwards; verify neighboring scenarios and run the full relevant suite.
+6. Record changed code, before/after commands and exit codes, remaining risks and any limitations.
+
+If Stage 5 found no failures, honestly report that. Run focused exploratory checks on repeat actions, stale/corrupted persistence, invalid scenario graphs, branch-specific score accounting, keyboard actions and mobile layout. Fix only real observed issues. A clearly labeled controlled fault-injection/mutation test is acceptable for robustness verification; never present it as a production bug and never leave the injected fault in the release.
+
+Update docs/qa-issues.md, traceability and docs/debugging-report.md with issue IDs, severity, cause, fix and verification evidence. Store actual before/after logs and docs/evidence/stage-06/record.md and prompt.txt. Do not fabricate defects, results, timings or screenshots.
+
+Retest all three complete career flows and the build. Summarize unresolved issues and release-blocking defects, with a proposed commit per meaningful fix. Do not claim readiness if a blocker remains.

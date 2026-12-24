@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { useState } from "react";
 import {
   components,
@@ -132,9 +136,8 @@ export function DesignerTool({
                   className="grid min-w-0 gap-2 text-sm font-medium"
                 >
                   {["Top", "Middle", "Bottom"][index]} slot
-                  <select
+                  <NativeSelect
                     name={slot}
-                    className="w-full min-w-0 rounded-md border border-stone-400 p-2.5"
                     value={order[index]}
                     onChange={(event) =>
                       setOrder(
@@ -144,13 +147,13 @@ export function DesignerTool({
                       )
                     }
                   >
-                    <option value="">Empty slot</option>
+                    <NativeSelectOption value="">Empty slot</NativeSelectOption>
                     {Object.entries(components).map(([key, label]) => (
-                      <option key={key} value={key}>
+                      <NativeSelectOption key={key} value={key}>
                         {label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
               ))}
             </div>
@@ -167,8 +170,7 @@ export function DesignerTool({
         <>
           <label className="grid min-w-0 gap-2 text-sm font-medium">
             Action hierarchy
-            <select
-              className="w-full min-w-0 rounded-md border border-stone-400 p-2.5"
+            <NativeSelect
               name="choice"
               value={choice}
               onChange={(event) =>
@@ -176,11 +178,11 @@ export function DesignerTool({
               }
             >
               {Object.entries(hierarchy).map(([key, label]) => (
-                <option key={key} value={key}>
+                <NativeSelectOption key={key} value={key}>
                   {label}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -309,21 +311,20 @@ function PlanEditor({
               return (
                 <label key={field} className="grid min-w-0 gap-1 text-sm">
                   {zoneLabels[zone]} {field.toLowerCase()}
-                  <select
+                  <NativeSelect
                     name={name}
                     value={plan[name] ?? ""}
                     onChange={(event) =>
                       setPlan({ ...plan, [name]: event.target.value })
                     }
-                    className="w-full min-w-0 rounded-md border border-stone-400 p-2"
                   >
-                    <option value="">Select</option>
+                    <NativeSelectOption value="">Select</NativeSelectOption>
                     {Object.entries(options).map(([key, label]) => (
-                      <option key={key} value={key}>
+                      <NativeSelectOption key={key} value={key}>
                         {label}
-                      </option>
+                      </NativeSelectOption>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </label>
               );
             })}
@@ -391,15 +392,18 @@ export function ArchitectTool({
         <>
           <label className="grid min-w-0 gap-2 text-sm font-medium">
             Capacity response
-            <select
+            <NativeSelect
               name="choice"
               value={choice}
               onChange={(event) => setChoice(event.target.value)}
-              className="w-full min-w-0 rounded-md border border-stone-400 p-2.5"
             >
-              <option value="retain">Retain the layout</option>
-              <option value="expand">Expand waiting</option>
-            </select>
+              <NativeSelectOption value="retain">
+                Retain the layout
+              </NativeSelectOption>
+              <NativeSelectOption value="expand">
+                Expand waiting
+              </NativeSelectOption>
+            </NativeSelect>
           </label>
           {choice === "expand" ? (
             <PlanEditor initial={original} expanded />

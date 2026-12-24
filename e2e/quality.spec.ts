@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -131,13 +131,33 @@ test("normal-size landing page instructions meet the WCAG AA contrast threshold"
     .filter({ has: heading(page, "Try the work") })
     .getByRole("paragraph");
   await expect(instructions).toBeVisible();
-  const result = await instructions.evaluate((element) => {
+  const result = await measureContrast(instructions);
+  console.log("Instruction contrast", JSON.stringify(result));
+  await instructions.screenshot({
+    path: info.outputPath("instruction-contrast.png"),
+  });
+  expect(
+    result.ratio,
+    "Normal text needs at least 4.5:1 contrast",
+  ).toBeGreaterThanOrEqual(4.5);
+});
+
+async function measureContrast(target: Locator) {
+  return target.evaluate((element) => {
     const text = getComputedStyle(element);
-    const background = getComputedStyle(element.parentElement!).backgroundColor;
+    const background =
+      text.backgroundColor === "rgba(0, 0, 0, 0)"
+        ? getComputedStyle(element.parentElement!).backgroundColor
+        : text.backgroundColor;
     function luminance(rgb: string) {
-      const channels = rgb
-        .match(/\d+/g)!
-        .map((channel) => Number(channel) / 255);
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = rgb;
+      ctx.fillRect(0, 0, 1, 1);
+      const channels = Array.from(
+        ctx.getImageData(0, 0, 1, 1).data.slice(0, 3),
+        (channel) => channel / 255,
+      );
       const [r, g, b] = channels.map((value) =>
         value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
       );
@@ -152,12 +172,49 @@ test("normal-size landing page instructions meet the WCAG AA contrast threshold"
       ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
     };
   });
-  console.log("Instruction contrast", JSON.stringify(result));
-  await instructions.screenshot({
-    path: info.outputPath("instruction-contrast.png"),
+}
+
+test("link buttons retain readable labels on the career hub", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const hub = page.getByRole("region", { name: "Available workdays" });
+  const buttons = hub.getByRole("link", { name: /^Open .* workspace$/ });
+  await expect(buttons).toHaveCount(6);
+  await hub.screenshot({ path: info.outputPath("career-hub.png") });
+  for (const button of [
+    page.getByRole("link", { name: "Find your first day" }),
+    ...(await buttons.all()),
+  ]) {
+    const result = await measureContrast(button);
+    console.log(
+      "Button contrast",
+      await button.innerText(),
+      JSON.stringify(result),
+    );
+    expect
+      .soft(result.ratio, "Primary link labels need at least 4.5:1 contrast")
+      .toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test("the Developer review keeps the selected field readable and keyboard accessible", async ({
+  page,
+}, info) => {
+  await openReview(page);
+  const line = page.getByRole("combobox", { name: "Line to flag" });
+  await line.press("End");
+  await expect(line).toHaveValue("comparison");
+  await expect(line).toBeFocused();
+  const result = await measureContrast(line);
+  console.log("Selected field contrast", JSON.stringify(result));
+  expect(result.ratio).toBeGreaterThanOrEqual(4.5);
+  await page.screenshot({
+    path: info.outputPath("developer-review.png"),
+    fullPage: true,
   });
-  expect(
-    result.ratio,
-    "Normal text needs at least 4.5:1 contrast",
-  ).toBeGreaterThanOrEqual(4.5);
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("combobox", { name: "Proposed repair" }),
+  ).toBeFocused();
 });

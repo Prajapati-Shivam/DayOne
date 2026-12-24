@@ -1,4 +1,4 @@
-# Stage 5 acceptance traceability
+# Stage 5 and 6 acceptance traceability
 
 Results refer to the local production build and Vitest run. PASS means the indicated behavior was exercised by the named tests. NOT RUN marks a remaining check even when a related test passed. See the [QA issues](qa-issues.md) and [Stage 5 evidence](evidence/stage-05/record.md).
 
@@ -39,7 +39,7 @@ Results refer to the local production build and Vitest run. PASS means the indic
 | AC-27 | PASS | D,P | Empty, one, repeat and mixed comparison |
 | AC-28 | NOT RUN | D | Storage unavailable on open. A write failure after a durable checkpoint needs a separate check |
 | AC-29 | NOT RUN | A,L,Q | Keyboard flows. Complete tab-order and focus restoration review pending |
-| AC-30 | FAIL | Q | Landing instructions below normal text contrast target |
+| AC-30 | NOT RUN | Q | Stage 6 resolved QA-01 and QA-02. Contrast, keyboard selection and reduced motion passed. Assistive technology announcements still need review |
 | AC-31 | NOT RUN | A,L,D | Narrow layouts and comparison. Full mobile and desktop review pending |
 | AC-32 | NOT RUN | S,D,P,L,A | Local production smoke passed. Release candidate verification pending |
 | AC-33 | NOT RUN | — | Cold-load mobile performance profile pending |

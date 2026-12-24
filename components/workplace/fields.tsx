@@ -1,3 +1,7 @@
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { Payload } from "@/lib/simulation/engine";
@@ -17,24 +21,23 @@ export function SelectField({
   return (
     <label className="grid min-w-0 gap-1.5 text-sm font-medium">
       {label}
-      <select
+      <NativeSelect
         name={name}
         value={selected}
         onChange={(event) => setSelected(event.target.value)}
         required
-        className="w-full min-w-0 rounded-md border border-stone-400 bg-white p-2.5"
       >
         {!initial && (
-          <option value="" disabled>
+          <NativeSelectOption value="" disabled>
             Select an option
-          </option>
+          </NativeSelectOption>
         )}
         {Object.entries(options).map(([value, title]) => (
-          <option key={value} value={value}>
+          <NativeSelectOption key={value} value={value}>
             {title}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
       {options[selected]?.length > 24 && (
         <span
           aria-hidden="true"
