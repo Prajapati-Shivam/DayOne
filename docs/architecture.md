@@ -56,10 +56,10 @@ The [data contract](data-model.md) defines valid edges, evidence, saves and vers
 
 | Route | Behavior |
 | --- | --- |
-| `#/` | Render six cards with descriptions, duties and time estimates. Offer Start or Resume by role and a separate guided Developer demo. Display storage status. |
-| `#/work/<slot>` | Open the current step for this slot. A missing run offers a route to the hub. Keep reference material and prior results available while drafting. Restart asks for confirmation with a named career. Cancel restores focus. |
-| `#/report/<runId>` | Show the ending, original artifacts, rubric checks and suggestions. Let the player skip or edit each rating. A missing record links to history. |
-| `#/compare` | List completed runs, including repeats. Explain how many more runs are needed to reach two. Select distinct reports for a side-by-side view. Group by criterion and role on narrow screens. |
+| `/` | Render six cards with descriptions, duties and time estimates. Open or resume a workday by role and offer a separate guided Developer demo. Display storage status. |
+| `/work/<slot>` | Open the current step for this slot. Keep reference material and prior results available while drafting. Restart asks for confirmation. Cancel restores focus. |
+| `/report/<runId>` | Show the ending, original artifacts, rubric checks and suggestions. Let the player skip or edit each rating. A missing record links to history. |
+| `/compare` | List completed runs, including repeats. Explain how many more runs are needed to reach two. Select distinct reports for a side-by-side view. Stack reports on narrow screens. |
 
 A direct link or browser Back resolves the latest saved state. Navigation never accepts an action. Until storage opens, show a labeled loading state for resume and history. Show career content independently and queue a start until the slot is resolved. If a scenario fails validation, identify the unavailable role and offer another. A blocked storage upgrade offers a retry after closing other tabs or continuing in memory. An invalid route links home.
 

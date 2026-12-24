@@ -5,6 +5,11 @@ test("guided Developer workday resumes after reload and archives both endings", 
 }, testInfo) => {
   test.setTimeout(60_000);
   await page.goto("/");
+  await page.getByRole("link", { name: /Compare reports/ }).click();
+  await expect(
+    page.getByText("Complete two workdays to compare your reports."),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Explore careers" }).click();
   await page.getByRole("link", { name: "Open guided Developer demo" }).click();
   const start = async (alternate = false) => {
     await page
@@ -55,6 +60,28 @@ test("guided Developer workday resumes after reload and archives both endings", 
     page.getByRole("heading", { name: "First-party rollout" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: /· 2\/2/ })).toHaveCount(3);
+  await page.getByRole("combobox", { name: "Enjoyment" }).selectOption("5");
+  await page.getByRole("button", { name: "Save reflection" }).click();
+  await expect(page.getByText("Reflection saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "Enjoyment" })).toHaveValue(
+    "5",
+  );
+  await expect(page.getByRole("combobox", { name: "Confidence" })).toHaveValue(
+    "",
+  );
+  await page.getByRole("link", { name: "Compare reports" }).click();
+  await expect(
+    page.getByText("Complete one more workday to compare your reports."),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /First-party rollout/ }).click();
+  await expect(page.getByRole("combobox", { name: "Enjoyment" })).toHaveValue(
+    "5",
+  );
+  await page.getByRole("combobox", { name: "Confidence" }).selectOption("3");
+  await page.getByRole("button", { name: "Save reflection" }).click();
+  await expect(page.getByText("Reflection saved.")).toBeVisible();
+  await page.goto("/work/developer-demo");
   await start(true);
   await page.getByLabel("Release scope").selectOption("hold");
   await page.getByLabel("Safeguard").selectOption("contract");
@@ -77,6 +104,80 @@ test("guided Developer workday resumes after reload and archives both endings", 
     path: testInfo.outputPath("developer-rollout.png"),
     fullPage: true,
   });
+  await page.getByRole("link", { name: "Compare reports" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Software Developer" }),
+  ).toHaveCount(2);
+  await expect(page.getByText("Enjoyment: 5/5")).toBeVisible();
+  await expect(page.getByText("Confidence: 3/5")).toBeVisible();
+  await expect(page.getByText("Confidence: Skipped")).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: "Second report" }),
+  ).toContainText("2. Software Developer");
+  await expect(page.getByRole("heading", { name: /· 2\/2/ })).toHaveCount(6);
+  await page.screenshot({
+    path: testInfo.outputPath("comparison.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expect(
+    page.getByRole("heading", { name: "Staging hold" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+});
+
+test("an unreadable save can be restarted without losing another slot", async ({
+  page,
+}) => {
+  await page.goto("/work/developer-demo");
+  await page.getByRole("button", { name: "Start workday" }).click();
+  await page.getByRole("button", { name: "Open assignment" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Review the shipping rule" }),
+  ).toBeVisible();
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("dayone");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("active", "readwrite");
+      tx.objectStore("active").put({ saveVersion: 999 }, "developer");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  });
+  await page.goto("/work/developer");
+  await expect(page.getByText(/saved workday is unreadable/)).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Restart workday" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Shipping escalation" }),
+  ).toBeVisible();
+  await page.goto("/work/developer-demo");
+  await expect(
+    page.getByRole("heading", { name: "Review the shipping rule" }),
+  ).toBeVisible();
+});
+
+test("storage failure keeps the current workday playable with a warning", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", { value: undefined });
+  });
+  await page.goto("/work/developer");
+  await expect(page.getByText(/Work in this tab may be lost/)).toBeVisible();
+  await page.getByRole("button", { name: "Start workday" }).click();
+  await page.getByRole("button", { name: "Open assignment" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Review the shipping rule" }),
+  ).toBeVisible();
+  await expect(page.getByText(/Work in this tab may be lost/)).toBeVisible();
 });
 
 test("restart confirms slot replacement and preserves the guided demo", async ({
@@ -104,5 +205,12 @@ test("restart confirms slot replacement and preserves the guided demo", async ({
   await page.goto("/work/developer-demo");
   await expect(
     page.getByRole("heading", { name: "Review the shipping rule" }),
+  ).toBeVisible();
+  await page.goto("/");
+  await expect(
+    page.getByRole("link", { name: "Resume Developer workday" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Resume guided Developer demo" }),
   ).toBeVisible();
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { reflectionSchema, reportSchema } from "./engine";
 import { developer, developerDefinition, developerTools } from "./developer";
 import {
   buildReport,
@@ -115,6 +116,12 @@ describe("versioned scenario engine", () => {
       });
       const terminal = advance(handoff, "acknowledge");
       const report = buildReport(developer, terminal, time);
+      const legacy = { ...report, reflection: undefined };
+      expect(reportSchema.parse(legacy).reflection).toEqual({
+        enjoyment: null,
+        confidence: null,
+        revision: 0,
+      });
       expect(report.outcome).toBe(outcome);
       expect(
         report.artifacts.map(
@@ -140,4 +147,16 @@ describe("versioned scenario engine", () => {
       replay(developer, { ...run.envelope, contentVersion: 2 }),
     ).toThrow("Unsupported");
   });
+});
+
+it("accepts skipped and independent ratings and rejects out-of-range values", () => {
+  expect(reflectionSchema.parse({ enjoyment: 5, confidence: null })).toEqual({
+    enjoyment: 5,
+    confidence: null,
+  });
+  for (const value of [0, 6, 2.5, "4"]) {
+    expect(
+      reflectionSchema.safeParse({ enjoyment: value, confidence: 3 }).success,
+    ).toBe(false);
+  }
 });

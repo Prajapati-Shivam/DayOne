@@ -22,6 +22,7 @@ import {
   connectWorkspace,
   type WorkspaceRepository,
 } from "@/lib/simulation/storage";
+import { ReportView } from "../reports/report-view";
 import { DeveloperTool } from "./developer-tools";
 import { AnalystTool, MarketingTool, ProductTool } from "./planning-tools";
 import { ArchitectTool, DesignerTool } from "./design-tools";
@@ -66,43 +67,6 @@ function hydrate(
   } catch {
     return { ...loaded, reports, run: null, corrupt: true };
   }
-}
-
-function ReportView({ report }: { report: Report }) {
-  return (
-    <section className="grid gap-4">
-      <h2 className="text-2xl font-semibold">{report.title}</h2>
-      <p>{report.summary}</p>
-      <p className="text-sm text-stone-600">
-        Each criterion has two checks worth one point each. This describes your
-        work in this simulation.
-      </p>
-      {report.artifacts.map((artifact) => (
-        <article
-          key={artifact.criterion}
-          className="rounded-md border border-stone-200 p-4"
-        >
-          <h3 className="font-semibold">
-            {artifact.criterion} ·{" "}
-            {artifact.checks.filter((item) => item.passed).length}/2
-          </h3>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-            {artifact.values.map((value, index) => (
-              <li key={index}>{value}</li>
-            ))}
-          </ul>
-          <ul className="mt-3 space-y-1 text-sm">
-            {artifact.checks.map((item) => (
-              <li key={item.explanation}>
-                <strong>{item.passed ? "Met" : "Try next time"}:</strong>{" "}
-                {item.explanation}
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))}
-    </section>
-  );
 }
 
 export function Workspace({ slot }: { slot: WorkspaceSlot }) {
@@ -410,7 +374,30 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
                     Start another workday
                   </Button>
                 )}
-                <ReportView report={report} />
+                <ReportView
+                  key={report.runId}
+                  report={report}
+                  memoryOnly={memoryOnly}
+                  onUpdate={(updated) =>
+                    setSession(
+                      (current) =>
+                        current && {
+                          ...current,
+                          reports: current.reports.map((item) =>
+                            item.runId === updated.runId ? updated : item,
+                          ),
+                        },
+                    )
+                  }
+                />
+                {!memoryOnly && (
+                  <Link
+                    href="/compare"
+                    className="mt-5 inline-block font-semibold text-emerald-900 underline"
+                  >
+                    Compare reports
+                  </Link>
+                )}
               </>
             ) : activeNode && activeNode.kind !== "end" ? (
               <>

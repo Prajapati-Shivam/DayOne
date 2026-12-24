@@ -63,3 +63,23 @@ The Designer preview initially duplicated the original layout when tracking rema
 The final sequential run exited 0 for `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (15 tests in 5 files), `npm run build` and `npm run test:e2e` with `PLAYWRIGHT_CHANNEL=chrome` (10 passed in 46.7 seconds). Screenshots were copied from that run.
 
 **Gate** — Milestone 4C verified locally. Stage 4D covers reflection, comparison and integrated hub behavior.
+
+## Milestone 4D · Hub, reflection and comparison
+
+The hub uses the six-career catalog and shows active slots, the guided demo, and links to saved reports. The App Router exposes `/report/[runId]` and `/compare`. Each report has independent optional enjoyment and confidence ratings. Earlier reports read as skipped until the player saves ratings. A revision check protects a newer reflection from an older tab. The comparison page offers two distinct runs and preserves each role's evidence and ending.
+
+| Acceptance IDs | Implementation and checks |
+| --- | --- |
+| AC-01–09 | [Career hub](../../../components/career-hub.tsx), [workspace](../../../components/workplace/workspace.tsx) and [engine](../../../lib/simulation/engine.ts). The [engine tests](../../../lib/simulation/engine.test.ts) cover invalid commands, retry and replay. The [Developer flow](../../../e2e/developer.spec.ts) covers the guided path and hub resume. |
+| AC-10–12, AC-21–28 | [Developer rules](../../../lib/simulation/developer.ts), [storage](../../../lib/simulation/storage.ts), [report view](../../../components/reports/report-view.tsx) and [history](../../../components/reports/history.tsx). Browser checks cover both endings, reload, restart, report history, ratings and comparison. Unit checks cover bounds, older reports and partial evidence. |
+| AC-13–20, AC-37–39 | [Planning tools](../../../components/workplace/planning-tools.tsx), [task rules and branch tests](../../../lib/simulation/planning.test.ts) and [browser flows](../../../e2e/planning.spec.ts). Each new role reaches a report. The final comparison pairs Product Manager and Digital Marketer. |
+| AC-29–31, AC-34–36, AC-40–42 | [Design tools](../../../components/workplace/design-tools.tsx), [design tests](../../../lib/simulation/design.test.ts) and [keyboard flows](../../../e2e/design.spec.ts). The comparison test checks reflow at 320 pixels. Full keyboard and assistive technology review remains open. |
+| AC-32–33 | [Release and performance checks](../../test-strategy.md) remain scheduled for later stages. |
+
+The first comparison run passed all 10 browser tests. The screenshot showed duplicate numbering in the two selectors. Both now use the full history order. The follow-up browser checks simulate an unsupported save and unavailable IndexedDB in isolated browser contexts.
+
+The final sequential run exited 0 for `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` (16 passed in 5 files), `npm run build` and `npm run test:e2e` with `PLAYWRIGHT_CHANNEL=chrome` (12 passed in 1.2 minutes). The recovery checks confirmed that restarting an unsupported save preserves the other slot and that the workspace accepts actions with storage disabled. A warning remains visible in memory-only mode.
+
+[Landing page](landing.png) · [Report with reflection](report-reflection.png) · [Repeat runs](comparison.png) · [Different professions](mixed-comparison.png)
+
+**Gate** — Stage 4 verified locally. All six roles reached completed reports in Chrome. Both endings for each role were checked by the engine tests. The browser suite exercised both endings for Developer, Designer and Architect. Stage 5 will expand verification of the alternate planning paths, persistence, accessibility and release criteria.

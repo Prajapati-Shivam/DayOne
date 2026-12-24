@@ -24,9 +24,7 @@ async function finish(page: Page, title: string) {
   await expect(page.getByRole("heading", { name: /· 2\/2/ })).toHaveCount(3);
 }
 
-test("Product Manager revises a feasible plan after the support escalation", async ({
-  page,
-}, info) => {
+async function productDay(page: Page, screenshot?: string) {
   await open(page, "Product Manager");
   await page.getByLabel(/Address validation ·/).check();
   await submit(page);
@@ -49,15 +47,18 @@ test("Product Manager revises a feasible plan after the support escalation", asy
   await page.getByLabel(/Delivery window help ·/).check();
   await choose(page, "Reason for the response", "help");
   await choose(page, "Follow-up", "product");
-  await page.screenshot({
-    path: info.outputPath("product-workspace.png"),
-    fullPage: true,
-  });
+  if (screenshot) await page.screenshot({ path: screenshot, fullPage: true });
   await button(page, "Submit release response").click();
   await expect(page.getByLabel("Accepted decision")).toContainText(
     "Displaced: Address validation",
   );
   await finish(page, "Delivery help added");
+}
+
+test("Product Manager revises a feasible plan after the support escalation", async ({
+  page,
+}, info) => {
+  await productDay(page, info.outputPath("product-workspace.png"));
 });
 
 test("Data Analyst cleans, charts, and publishes the corrected regional rate", async ({
@@ -111,6 +112,7 @@ test("Data Analyst cleans, charts, and publishes the corrected regional rate", a
 test("Digital Marketer compares pilot results and splits the reduced budget", async ({
   page,
 }, info) => {
+  test.setTimeout(60_000);
   await open(page, "Digital Marketer");
   await choose(page, "Local first-time senders allocation", "300");
   await choose(page, "Small merchants allocation", "300");
@@ -145,4 +147,25 @@ test("Digital Marketer compares pilot results and splits the reduced budget", as
     "Small merchants via Newsletter: 150 credits",
   );
   await finish(page, "Split launch approved");
+  await productDay(page);
+  await page.getByRole("link", { name: "Compare reports" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Product Manager" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Digital Marketer" }),
+  ).toBeVisible();
+  await expect(page.getByText("Enjoyment: Skipped")).toHaveCount(2);
+  await page
+    .getByRole("combobox", { name: "First report" })
+    .selectOption({ index: 1 });
+  await expect(
+    page
+      .getByRole("article")
+      .filter({ has: page.getByRole("heading", { name: "Digital Marketer" }) }),
+  ).toHaveCount(1);
+  await page.screenshot({
+    path: info.outputPath("mixed-comparison.png"),
+    fullPage: true,
+  });
 });

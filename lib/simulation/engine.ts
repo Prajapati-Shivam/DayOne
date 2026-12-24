@@ -67,6 +67,13 @@ const artifactSchema = z.strictObject({
     z.strictObject({ passed: z.boolean(), explanation: label }),
   ]),
 });
+const rating = z.number().int().min(1).max(5).nullable();
+export const reflectionSchema = z.strictObject({
+  enjoyment: rating,
+  confidence: rating,
+});
+export type Reflection = z.infer<typeof reflectionSchema>;
+
 export const reportSchema = z.strictObject({
   saveVersion: z.literal(1),
   completedAt: z.iso.datetime(),
@@ -79,6 +86,11 @@ export const reportSchema = z.strictObject({
   title: label,
   summary: label,
   artifacts: z.array(artifactSchema).length(3),
+  reflection: reflectionSchema
+    .extend({
+      revision: z.number().int().nonnegative(),
+    })
+    .default({ enjoyment: null, confidence: null, revision: 0 }),
 });
 
 export type Node = z.infer<typeof nodeSchema>;

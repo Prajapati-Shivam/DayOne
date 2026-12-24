@@ -1,12 +1,19 @@
 import { openDB, type DBSchema } from "idb";
-import { envelopeSchema, type Envelope, type Report } from "./engine";
+import {
+  envelopeSchema,
+  reflectionSchema,
+  reportSchema,
+  type Envelope,
+  type Reflection,
+  type Report,
+} from "./engine";
 
 interface DayOneDB extends DBSchema {
   active: { key: string; value: unknown };
   reports: { key: string; value: unknown; indexes: { slot: string } };
 }
 
-export async function connectWorkspace(slot: string) {
+async function openStorage() {
   let rejectBlocked: (reason: Error) => void = () => {};
   const blocked = new Promise<never>((_, reject) => {
     rejectBlocked = reject;
@@ -22,13 +29,64 @@ export async function connectWorkspace(slot: string) {
       rejectBlocked(new Error("Another tab blocked the storage upgrade."));
     },
   });
-  const db = await Promise.race([
+  return Promise.race([
     opening.then((database) => {
       if (abandoned) database.close();
       return database;
     }),
     blocked,
   ]);
+}
+
+export async function loadHistory() {
+  const db = await openStorage();
+  try {
+    const tx = db.transaction(["active", "reports"]);
+    const [slots, records] = await Promise.all([
+      tx.objectStore("active").getAllKeys(),
+      tx.objectStore("reports").getAll(),
+    ]);
+    await tx.done;
+    const reports = records
+      .flatMap((record) => {
+        const parsed = reportSchema.safeParse(record);
+        return parsed.success ? [parsed.data] : [];
+      })
+      .sort(
+        (a, b) =>
+          b.completedAt.localeCompare(a.completedAt) ||
+          b.runId.localeCompare(a.runId),
+      );
+    return { slots, reports, unreadable: records.length - reports.length };
+  } finally {
+    db.close();
+  }
+}
+
+export async function saveReflection(report: Report, ratings: Reflection) {
+  const values = reflectionSchema.parse(ratings);
+  const db = await openStorage();
+  try {
+    const tx = db.transaction("reports", "readwrite");
+    const current = reportSchema.parse(await tx.store.get(report.runId));
+    if (current.reflection.revision !== report.reflection.revision) {
+      await tx.done;
+      return { report: current, conflict: true };
+    }
+    const next = {
+      ...current,
+      reflection: { ...values, revision: current.reflection.revision + 1 },
+    };
+    await tx.store.put(next, next.runId);
+    await tx.done;
+    return { report: next, conflict: false };
+  } finally {
+    db.close();
+  }
+}
+
+export async function connectWorkspace(slot: string) {
+  const db = await openStorage();
   return {
     close: () => db.close(),
     async load() {

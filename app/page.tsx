@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, Compass, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { demoFixture } from "@/lib/schema";
+import { CareerHub } from "@/components/career-hub";
 import { careers } from "@/lib/simulation/catalog";
 
 const steps = [
@@ -195,43 +195,16 @@ export default function Home() {
         <i />
         <span>Architect</span>
       </section>
-      <section
-        aria-labelledby="career-workdays"
-        className="mx-auto grid max-w-5xl gap-4 px-5 py-8 sm:px-8"
-      >
-        <h2 id="career-workdays" className="text-2xl font-semibold">
-          Available workdays
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {Object.entries(careers).map(([slot, career]) => (
-            <article
-              key={slot}
-              className="grid gap-3 rounded-lg border border-stone-200 bg-white p-5"
-            >
-              <h3 className="text-lg font-semibold">{career.scenario.role}</h3>
-              <p className="text-sm text-stone-700">
-                {career.summary} About {career.minutes} minutes.
-              </p>
-              <div className="flex flex-wrap gap-3 self-end">
-                <Button asChild>
-                  <Link href={`/work/${slot}`}>
-                    {slot === "developer"
-                      ? "Open Developer workspace"
-                      : `Open ${career.scenario.role} workspace`}
-                  </Link>
-                </Button>
-                {slot === "developer" && (
-                  <Button asChild variant="outline">
-                    <Link href="/work/developer-demo">
-                      Open guided Developer demo
-                    </Link>
-                  </Button>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <CareerHub
+        cards={Object.entries(careers).map(
+          ([slot, { scenario, summary, minutes }]) => ({
+            slot,
+            role: scenario.role,
+            summary,
+            minutes,
+          }),
+        )}
+      />
 
       <section
         className="how-section"
@@ -255,10 +228,6 @@ export default function Home() {
               <p>{step.description}</p>
             </article>
           ))}
-        </div>
-        <div className="foundation-note">
-          {demoFixture.title} · {demoFixture.durationMinutes} minute starter
-          scenario
         </div>
       </section>
       <footer className="site-footer">
