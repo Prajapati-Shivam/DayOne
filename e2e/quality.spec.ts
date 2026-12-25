@@ -133,6 +133,12 @@ test("a weaker Developer answer produces actionable feedback and survives a dire
   await expect(
     page.getByText(/Include the cutoff without granting free shipping/),
   ).toBeVisible();
+  await expect(
+    page.getByText(/Retry “Diagnose the boundary defect”/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Areas for improvement" }),
+  ).toBeVisible();
   await page.goto("/");
   await page.getByRole("link", { name: "Latest Developer report" }).click();
   await expect(page).toHaveURL(/\/report\/[a-f0-9-]+$/);

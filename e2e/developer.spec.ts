@@ -63,6 +63,10 @@ test("guided Developer workday resumes after reload and archives both endings", 
     page.getByRole("heading", { name: "First-party rollout" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: /· 2\/2/ })).toHaveCount(3);
+  await expect(
+    page.getByText("All checks were met in this workday."),
+  ).toBeVisible();
+  await expect(page.getByText("2 of 2 met")).toHaveCount(3);
   await page.getByRole("combobox", { name: "Enjoyment" }).selectOption("5");
   await page.getByRole("button", { name: "Save reflection" }).click();
   await expect(page.getByText("Reflection saved.")).toBeVisible();

@@ -102,6 +102,83 @@ function ReflectionForm({
   );
 }
 
+function ReviewSummary({ report }: { report: Report }) {
+  const strengths = report.artifacts.flatMap((activity) =>
+    activity.checks.filter((check) => check.passed),
+  );
+  const practice = report.artifacts.filter((activity) =>
+    activity.checks.some((check) => !check.passed),
+  );
+  return (
+    <div className="grid gap-3 text-sm">
+      <div className="rounded-xl border border-border p-4">
+        <h3 className="mb-3 font-semibold">Completed activities</h3>
+        <ol className="grid gap-3">
+          {report.artifacts.map((activity) => (
+            <li
+              key={activity.criterion}
+              className="flex flex-wrap items-center justify-between gap-2"
+            >
+              <span>{activity.criterion}</span>
+              <span className="flex items-center gap-1">
+                {activity.checks.map((check, index) => (
+                  <span
+                    key={index}
+                    aria-hidden="true"
+                    className={`h-2 w-6 rounded-full ${check.passed ? "bg-emerald-700" : "bg-stone-200"}`}
+                  />
+                ))}
+                <span className="ml-1 tabular-nums">
+                  {activity.checks.filter((check) => check.passed).length} of 2
+                  met
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="grid gap-3 @lg:grid-cols-2">
+        <section className="rounded-xl bg-emerald-50 p-4">
+          <h3 className="font-semibold text-emerald-950">
+            Strengths demonstrated
+          </h3>
+          {strengths.length ? (
+            <ul className="mt-2 list-disc space-y-1 pl-4">
+              {strengths.map((item) => (
+                <li key={item.explanation}>{item.explanation}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2">
+              No checks met yet. Start with the first suggestion below.
+            </p>
+          )}
+        </section>
+        <section className="rounded-xl bg-amber-50 p-4">
+          <h3 className="font-semibold text-amber-950">
+            Areas for improvement
+          </h3>
+          {practice.length ? (
+            <ul className="mt-2 list-disc space-y-1 pl-4">
+              {practice.map((item) => (
+                <li key={item.criterion}>{item.criterion}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2">All checks were met in this workday.</p>
+          )}
+        </section>
+      </div>
+      <p className="rounded-xl bg-stone-100 p-4 leading-relaxed">
+        <strong>Practice next</strong>{" "}
+        {practice.length
+          ? `Retry “${practice[0].criterion}”. Use the missed checks below to revise your submission, then compare the two reports.`
+          : "Replay the event with the other decision. Compare the handoffs and explain which trade-off you would choose."}
+      </p>
+    </div>
+  );
+}
+
 export function ReportView({
   report,
   onUpdate,
@@ -112,13 +189,14 @@ export function ReportView({
   memoryOnly?: boolean;
 }) {
   return (
-    <section className="grid gap-4">
+    <section className="@container grid min-w-0 gap-4 wrap-anywhere">
       <div className="rounded-xl bg-primary p-5 text-primary-foreground">
         <h2 className="text-2xl font-semibold tracking-tight">
           {report.title}
         </h2>
         <p className="mt-2 leading-relaxed text-emerald-50">{report.summary}</p>
       </div>
+      <ReviewSummary report={report} />
       {onUpdate ? (
         <ReflectionForm
           report={report}
@@ -135,9 +213,11 @@ export function ReportView({
           </p>
         </div>
       )}
+      <h3 className="text-lg font-semibold">Decision-by-decision feedback</h3>
       <p className="text-sm text-stone-600">
         Each criterion has two checks worth one point each. This describes your
-        work in this simulation.
+        work in this simulation. Career suitability is outside the scope of this
+        report.
       </p>
       {report.artifacts.map((artifact) => (
         <article
