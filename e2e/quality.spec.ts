@@ -100,7 +100,7 @@ test("a stale tab reloads the accepted step and cannot overwrite the newer repai
     stale.getByText("5000¢ preview: Free-shipping message visible"),
   ).toBeVisible();
   await stale.reload();
-  await expect(stale.getByText("1 of 4 steps complete")).toBeVisible();
+  await expect(stale.getByText("2 of 5 steps complete")).toBeVisible();
   await stale.getByText("Submitted work", { exact: true }).click();
   await expect(
     stale.getByText("subtotalCents >= 5000", { exact: true }),

@@ -43,6 +43,7 @@ test("guided Developer workday resumes after reload and archives both endings", 
     ).toBeVisible();
   };
   await start();
+  await expect(page.getByText("3 of 5 steps complete")).toBeVisible();
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Partner traffic update" }),
@@ -55,7 +56,9 @@ test("guided Developer workday resumes after reload and archives both endings", 
   await page.getByLabel("Safeguard").selectOption("rollback");
   await page.getByLabel("Follow-up owner").selectOption("release");
   await page.getByRole("button", { name: "Submit release decision" }).click();
+  await expect(page.getByText("4 of 5 steps complete")).toBeVisible();
   await page.getByRole("button", { name: "Acknowledge handoff" }).click();
+  await expect(page.getByText("5 of 5 steps complete")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "First-party rollout" }),
   ).toBeVisible();
@@ -83,6 +86,7 @@ test("guided Developer workday resumes after reload and archives both endings", 
   await expect(page.getByText("Reflection saved.")).toBeVisible();
   await page.goto("/work/developer-demo");
   await start(true);
+  await expect(page.getByText("3 of 5 steps complete")).toBeVisible();
   await page.getByLabel("Release scope").selectOption("hold");
   await page.getByLabel("Safeguard").selectOption("contract");
   await page.getByLabel("Follow-up owner").selectOption("release");
@@ -96,6 +100,7 @@ test("guided Developer workday resumes after reload and archives both endings", 
     path: testInfo.outputPath("developer-staging.png"),
     fullPage: true,
   });
+  await expect(page.getByText("5 of 5 steps complete")).toBeVisible();
   await page.getByRole("button", { name: /First-party rollout/ }).click();
   await expect(
     page.getByRole("heading", { name: "First-party rollout" }),

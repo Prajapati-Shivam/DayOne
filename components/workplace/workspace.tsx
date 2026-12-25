@@ -241,7 +241,10 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
   );
   const submitWork = (payload: Payload) =>
     submit(activeNode?.kind === "event" ? "decide" : "submit", payload);
-  const completedSteps = Math.max(0, (run?.envelope.revision ?? 0) - 1);
+  // Both branches finish with exactly one handoff.
+  const totalSteps =
+    timeline.filter((node) => node.kind !== "handoff").length + 1;
+  const completedSteps = report ? totalSteps : actionLog.length;
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
@@ -310,7 +313,9 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
                           key={node.id}
                           className="grid grid-cols-[1.5rem_1fr] gap-3 rounded-lg p-2 aria-[current=step]:bg-emerald-50 aria-[current=step]:text-emerald-950"
                           aria-current={
-                            node.id === activeNode?.id ? "step" : undefined
+                            !report && node.id === activeNode?.id
+                              ? "step"
+                              : undefined
                           }
                         >
                           <span
@@ -399,6 +404,19 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
                   ? activeNode.title
                   : "Your first assignment"}
             </h2>
+            {(run || report) && (
+              <div className="mb-4 flex flex-wrap items-center gap-3">
+                <p role="status" className="text-sm text-muted-foreground">
+                  {completedSteps} of {totalSteps} steps complete
+                </p>
+                <progress
+                  aria-label="Workday progress"
+                  className="h-2 w-28 overflow-hidden rounded-full accent-emerald-700"
+                  max={totalSteps}
+                  value={completedSteps}
+                />
+              </div>
+            )}
             {report ? (
               <>
                 <ReportView
@@ -445,17 +463,6 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
               </>
             ) : activeNode && activeNode.kind !== "end" ? (
               <>
-                <div className="mb-4 flex flex-wrap items-center gap-3">
-                  <p role="status" className="text-sm text-muted-foreground">
-                    {completedSteps} of 4 steps complete
-                  </p>
-                  <progress
-                    aria-label="Workday progress"
-                    className="h-2 w-28 overflow-hidden rounded-full accent-emerald-700"
-                    max={4}
-                    value={completedSteps}
-                  />
-                </div>
                 <section
                   aria-label="Inbox"
                   className="mb-5 rounded-lg border border-emerald-100 bg-emerald-50 p-4 text-sm leading-relaxed"

@@ -86,7 +86,7 @@ test("a rejected write keeps the current task playable and preserves the durable
   ).toBeVisible();
   await page.getByLabel("Line to flag").selectOption("comparison");
   await page.getByRole("button", { name: "Submit work" }).click();
-  await expect(page.getByText("1 of 4 steps complete")).toBeVisible();
+  await expect(page.getByText("2 of 5 steps complete")).toBeVisible();
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Shipping escalation" }),
