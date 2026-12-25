@@ -15,6 +15,11 @@ export type BacklogItem = z.infer<typeof item>;
 const initialPlan = z.strictObject({ items: z.string() });
 export const totalPoints = (items: readonly BacklogItem[]) =>
   items.reduce((total, key) => total + backlog[key].cost, 0);
+export function capacityStatus(items: readonly BacklogItem[]) {
+  const remaining = capacity - totalPoints(items);
+  const count = Math.abs(remaining);
+  return `${count} ${count === 1 ? "point" : "points"} ${remaining < 0 ? "over capacity" : "remaining"}`;
+}
 export const showPlan = (items: readonly BacklogItem[]) =>
   items.map((key) => backlog[key].label).join(", ");
 export function parsePlan(
@@ -74,10 +79,7 @@ const prepare: Adapter = (input) => {
   const plan = parsePlan(parsed.data.items, false);
   if (typeof plan === "string") return plan;
   return {
-    values: [
-      `This cycle: ${showPlan(plan)}`,
-      `${capacity - totalPoints(plan)} points remaining`,
-    ],
+    values: [`This cycle: ${showPlan(plan)}`, capacityStatus(plan)],
     checks: [
       evidence(
         true,
@@ -153,7 +155,7 @@ const decide: Adapter = (input, actions) => {
     values: [
       `Final scope: ${showPlan(plan)}`,
       `Displaced: ${showPlan(displaced) || "None"}`,
-      `${capacity - totalPoints(plan)} points remaining`,
+      capacityStatus(plan),
       displaced.includes("validation")
         ? "Invalid-address deliveries remain an open issue."
         : "Review remaining customer impact at the next planning meeting.",

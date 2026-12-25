@@ -86,6 +86,11 @@ test("backlog prioritizes selected scope and restores capacity", async ({
   await page.getByLabel(/Address normalization ·/).check();
   await expect(page.getByText("In scope · Priority 1")).toBeVisible();
   await expect(page.getByText("4 points remaining.")).toBeVisible();
+  await page.getByLabel(/Address validation ·/).check();
+  await page.getByLabel(/Operations export ·/).check();
+  await expect(page.getByText("2 points over capacity.")).toBeVisible();
+  await page.getByLabel(/Operations export ·/).uncheck();
+  await page.getByLabel(/Address validation ·/).uncheck();
   await page.getByLabel(/Address normalization ·/).uncheck();
   await expect(page.getByText("6 points remaining.")).toBeVisible();
 });

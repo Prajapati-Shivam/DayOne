@@ -6,7 +6,9 @@
 
 ![DayOne home page with the six career workdays](docs/evidence/stage-07/home-1365.png)
 
-[Mobile workday](docs/evidence/stage-07/mobile-review.png) · [Completed report](docs/evidence/stage-07/developer-rollout.png) · [Report comparison](docs/evidence/stage-07/comparison.png)
+[Mobile workday](docs/evidence/post-release-enhancements/after-developer-mobile.png) · [Completed report](docs/evidence/post-release-enhancements/after-developer-rollout.png) · [Report comparison](docs/evidence/post-release-enhancements/after-mixed-comparison.png)
+
+The current source includes [enhancements since the v0.1.0 archive](docs/evidence/post-release-enhancements/record.md).
 
 ## What you can try
 
@@ -22,10 +24,16 @@
 ## Your first workday
 
 1. Choose **Open guided Developer demo** for hints at each step, or open any career workspace from the home page.
-2. Read the inbox and reference documents. Submit your work to unlock the next task. You can leave and resume from your last accepted step.
+2. Review the role, tools and skills, then choose **Start workday**. Read the inbox and reference documents. Opening the assignment completes the briefing. The five steps include that briefing, two tasks, a decision and a handoff. Resuming goes straight to the saved step.
 3. Acknowledge the handoff to see your ending, the evidence behind each rubric result, and suggestions for another attempt.
 4. Optionally rate enjoyment and confidence from 1 to 5. These reflections stay separate from the rubric. The feedback describes your choices in the simulation.
 5. Finish another workday and open **Compare reports**. Select two reports from different professions or compare two attempts at the same one.
+
+## Using the workspace
+
+Select a code line to review a repair, drag or place components in a phone preview, or choose items for a release within capacity. Other workdays let you filter and sort deliveries, distribute campaign credits with sliders, or move through a floor plan with the arrow keys and press Enter to place a zone. The controls beside each preview also support keyboard input.
+
+The report shows which checks passed, what to practice and the evidence behind each decision. Open **Compare reports** to find previous outcomes, resume unfinished work or review two attempts side by side. DayOne gives feedback on this simulation only.
 
 ## Where your progress lives
 

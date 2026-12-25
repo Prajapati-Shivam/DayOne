@@ -4,6 +4,10 @@
 
 The public main branch was verified at `54c21d1` during release preparation. The Stage 8 commit and source archive are local. The live URL, public release link and submission remain pending. The [release record](stage-08/record.md) distinguishes the local verification from hosted checks.
 
+## Post-release enhancements
+
+The [enhancement record](post-release-enhancements/record.md) covers six professional tools, progress, accessible controls, reports and career history. Inspect the [before and after screenshots](post-release-enhancements/before-after.md) and [local regression results](post-release-enhancements/regression-test-results.md). These changes are separate from the Stage 8 archive.
+
 ## Lifecycle
 
 The [playbook](../../DayOne_Codex_Lifecycle_Prompts.md) describes recommended model choices. **Actual model and reasoning effort for every stage are pending user confirmation.** The table records the reason for the work, not a claim about the picker. Model screenshots and any changes in model or effort remain unverified.

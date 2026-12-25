@@ -2,6 +2,10 @@
 
 Results refer to the local production build and Vitest run. PASS means the indicated behavior was exercised by the named tests. NOT RUN marks a remaining check even when a related test passed. See the [QA issues](qa-issues.md) and [Stage 5 evidence](evidence/stage-05/record.md).
 
+## Post-release coverage
+
+The [progress and layout journeys](../e2e/enhancements.spec.ts) cover five steps, resume, restart and all six introductions. [Tool journeys](../e2e/tools.spec.ts) cover direct manipulation and keyboard input. The [Developer journey](../e2e/developer.spec.ts) also opens a report without a reflection alongside current reports. See the [enhancement checks](evidence/post-release-enhancements/regression-test-results.md) for scope and results.
+
 ## Test files
 
 [R](../e2e/release.spec.ts) · [Stage 8 release results](evidence/stage-08/record.md)

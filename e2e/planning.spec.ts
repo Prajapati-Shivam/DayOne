@@ -45,12 +45,18 @@ async function productDay(page: Page, screenshot?: string) {
   await choose(page, "Release response", "revise");
   await page.getByLabel(/Address validation ·/).uncheck();
   await page.getByLabel(/Delivery window help ·/).check();
+  await expect(
+    page.getByText("1 point remaining.", { exact: true }),
+  ).toBeVisible();
   await choose(page, "Reason for the response", "help");
   await choose(page, "Follow-up", "product");
   if (screenshot) await page.screenshot({ path: screenshot, fullPage: true });
   await button(page, "Submit release response").click();
   await expect(page.getByLabel("Accepted decision")).toContainText(
     "Displaced: Address validation",
+  );
+  await expect(page.getByLabel("Accepted decision")).toContainText(
+    "1 point remaining",
   );
   await finish(page, "Delivery help added");
 }

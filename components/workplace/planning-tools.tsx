@@ -11,6 +11,7 @@ import {
   acceptedPlan,
   backlog,
   capacity,
+  capacityStatus,
   deferralReasons,
   followUps,
   releaseOutcomes,
@@ -118,7 +119,7 @@ function PlanPicker({
         end.
       </p>
       <p role="status" className="mt-2 text-sm font-semibold">
-        {capacity - totalPoints(items)} points remaining.
+        {capacityStatus(items)}.
         {items.includes("validation") &&
           !items.includes("normalization") &&
           " Address validation requires address normalization."}

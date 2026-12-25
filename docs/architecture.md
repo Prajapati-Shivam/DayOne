@@ -48,7 +48,7 @@ stateDiagram-v2
     Complete --> [*]
 ```
 
-The diagram uses the Developer branches. Each of the six definitions supplies its own labels, tools and ending text. The event is the single current node immediately after acceptance of task two. The inbox derives that message from the run. Reloading the view has no trigger side effects. Simulated times label milestones, so players can pause freely. Four steps count toward progress after the brief opens the assignment. Both branches complete the same two tasks, decision and handoff. Endings are immutable apart from separate reflection fields.
+The diagram uses the Developer branches. Each of the six definitions supplies its own labels, tools and ending text. The event is the single current node immediately after acceptance of task two. The inbox derives that message from the run. Reloading the view has no trigger side effects. Simulated times label milestones, so players can pause freely. The [progress decision](adr/005-workday-progress.md) counts the briefing, both tasks, the event decision and the selected handoff. Only the two tasks and event supply rubric checks. Endings are immutable apart from separate reflection fields.
 
 The [data contract](data-model.md) defines valid edges, evidence, saves and versions. The [implementation plan](implementation-plan.md) maps every acceptance ID to work and [verification](test-strategy.md).
 

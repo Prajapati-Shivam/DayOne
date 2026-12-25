@@ -19,8 +19,9 @@ type Career = {
 export const careers = {
   designer: {
     scenario: designer,
-    profession: "UI/UX designers turn research about customer needs into interfaces people can use.",
-    skills: ["Usability analysis","Wireframing","Visual hierarchy"],
+    profession:
+      "UI/UX designers turn research about customer needs into interfaces people can use.",
+    skills: ["Usability analysis", "Wireframing", "Visual hierarchy"],
     tools: "Tracking screen, component library and interactive phone preview",
     summary:
       "Diagnose tracking problems, assemble a mobile wireframe, and respond to client feedback.",
@@ -38,8 +39,9 @@ export const careers = {
   },
   architect: {
     scenario: architect,
-    profession: "Architects plan spaces around how people move, work and gather.",
-    skills: ["Spatial planning","Circulation","Trade-off analysis"],
+    profession:
+      "Architects plan spaces around how people move, work and gather.",
+    skills: ["Spatial planning", "Circulation", "Trade-off analysis"],
     tools: "Interactive kiosk grid, zone rotation and route comparison",
     summary:
       "Lay out a parcel kiosk, compare access routes, and address a request for more waiting space.",
@@ -57,8 +59,9 @@ export const careers = {
   },
   developer: {
     scenario: developer,
-    profession: "Software developers build and maintain the code behind everyday products.",
-    skills: ["Debugging","Boundary testing","Release planning"],
+    profession:
+      "Software developers build and maintain the code behind everyday products.",
+    skills: ["Debugging", "Boundary testing", "Release planning"],
     tools: "Code review editor, checkout preview and regression console",
     summary:
       "Review a shipping bug, test a checkout change, and respond to a release decision.",
@@ -76,8 +79,13 @@ export const careers = {
   },
   product: {
     scenario: product,
-    profession: "Product managers decide which customer problems a team should tackle next.",
-    skills: ["Prioritization","Capacity planning","Stakeholder communication"],
+    profession:
+      "Product managers decide which customer problems a team should tackle next.",
+    skills: [
+      "Prioritization",
+      "Capacity planning",
+      "Stakeholder communication",
+    ],
     tools: "Release backlog, capacity meter and stakeholder update",
     summary:
       "Prioritize a six-point backlog, brief stakeholders, and adjust the release when Support flags a new issue.",
@@ -95,8 +103,9 @@ export const careers = {
   },
   analyst: {
     scenario: analyst,
-    profession: "Data analysts turn operational records into evidence for decisions.",
-    skills: ["Data cleaning","Rate calculation","Communicating uncertainty"],
+    profession:
+      "Data analysts turn operational records into evidence for decisions.",
+    skills: ["Data cleaning", "Rate calculation", "Communicating uncertainty"],
     tools: "Delivery spreadsheet, region filters and comparison chart",
     summary:
       "Clean delivery records, compare late rates across two regions, and decide how to share a corrected finding.",
@@ -114,8 +123,9 @@ export const careers = {
   },
   marketing: {
     scenario: marketing,
-    profession: "Digital marketers match audiences and channels to a campaign goal.",
-    skills: ["Targeting","Budget allocation","Campaign analysis"],
+    profession:
+      "Digital marketers match audiences and channels to a campaign goal.",
+    skills: ["Targeting", "Budget allocation", "Campaign analysis"],
     tools: "Credit sliders, pilot results and cost per signup",
     summary:
       "Allocate a launch budget, compare pilot signups, and redraw the campaign after a budget cut.",
