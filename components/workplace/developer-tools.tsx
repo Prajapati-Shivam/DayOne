@@ -31,6 +31,8 @@ export function DeveloperTool({
   disabled: boolean;
   onSubmit: (payload: Payload) => void;
 }) {
+  const [line, setLine] = useState("");
+  const [cases, setCases] = useState<Record<number, string>>({});
   const [proposal, setProposal] = useState<Repair>("inclusive");
   const [messageRule, setMessageRule] = useState("rule");
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -48,12 +50,58 @@ export function DeveloperTool({
         <legend className="sr-only">Submit work</legend>
         {tool === "codeReview" && (
           <>
-            <pre className="rounded-xl bg-emerald-950 p-4 text-xs leading-relaxed break-words whitespace-pre-wrap text-white sm:p-5 sm:text-sm">
-              <code>{`function qualifies(subtotalCents) {\n  return subtotalCents > 5000;\n}`}</code>
-            </pre>
+            <section
+              className="overflow-hidden rounded-xl bg-emerald-950 text-white"
+              aria-label="Shipping code review"
+            >
+              <div className="flex flex-wrap justify-between gap-2 border-b border-white/20 px-4 py-3 text-sm">
+                <strong>shipping.ts</strong>
+                <span className="text-emerald-100">Select a line to flag</span>
+              </div>
+              <div className="py-2 font-mono text-xs sm:text-sm">
+                {["parameter", "comparison"].map((key, index) => (
+                  <button
+                    type="button"
+                    key={key}
+                    aria-label={`Flag line ${index + 1}`}
+                    aria-pressed={line === key}
+                    onClick={() => setLine(key)}
+                    className="grid min-h-11 w-full grid-cols-[2rem_1fr] items-center px-3 text-left hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 aria-pressed:bg-emerald-700"
+                  >
+                    <span className="text-emerald-100">{index + 1}</span>
+                    <code className="wrap-anywhere">
+                      {index === 0 ? (
+                        <>
+                          <span className="text-lime-200">function</span>{" "}
+                          qualifies(subtotalCents) {"{"}
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-lime-200">return</span>{" "}
+                          subtotalCents &gt;{" "}
+                          <span className="text-amber-200">5000</span>;
+                        </>
+                      )}
+                    </code>
+                  </button>
+                ))}
+                <div className="px-3">
+                  <span className="mr-6 text-emerald-100">3</span>
+                  {"}"}
+                </div>
+              </div>
+              <p className="border-t border-white/20 bg-black/15 p-4 text-sm">
+                Proposed line 2{" "}
+                <code className="block text-lime-200">
+                  + return {repairs[proposal]};
+                </code>
+              </p>
+            </section>
             <SelectField
               label="Line to flag"
               name="line"
+              value={line}
+              onValueChange={setLine}
               options={{
                 parameter: "Function parameter",
                 comparison: "Eligibility comparison",
@@ -129,10 +177,53 @@ export function DeveloperTool({
                     name={`case${cents}`}
                     options={{ skip: "Skip case", free: "Free", paid: "Paid" }}
                     initial="skip"
+                    value={cases[cents] ?? "skip"}
+                    onValueChange={(value) =>
+                      setCases({ ...cases, [cents]: value })
+                    }
                   />
                 </div>
               ))}
             </div>
+            <section
+              aria-label="Regression console"
+              className="rounded-xl bg-stone-950 p-4 font-mono text-sm leading-7 text-stone-100"
+            >
+              <h3 className="mb-2 text-emerald-200">
+                Checkout tests · expected vs preview
+              </h3>
+              <div role="status">
+                {orders.map((cents) => {
+                  const expected = cases[cents] ?? "skip";
+                  const actual =
+                    messageRule === "always" || qualifies(repair, cents)
+                      ? "free"
+                      : "paid";
+                  const result =
+                    expected === "skip"
+                      ? "SKIP"
+                      : expected === actual
+                        ? "PASS"
+                        : "FAIL";
+                  return (
+                    <p key={cents}>
+                      <strong
+                        className={
+                          result === "PASS"
+                            ? "text-lime-300"
+                            : result === "FAIL"
+                              ? "text-amber-300"
+                              : "text-stone-300"
+                        }
+                      >
+                        {result}
+                      </strong>{" "}
+                      {cents}¢ · {expected} / {actual}
+                    </p>
+                  );
+                })}
+              </div>
+            </section>
           </>
         )}
         {tool === "releaseDecision" && (

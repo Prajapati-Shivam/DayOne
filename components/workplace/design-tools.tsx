@@ -4,6 +4,8 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { GripVertical, RotateCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import {
   components,
@@ -34,10 +36,12 @@ type Component = keyof typeof components;
 
 function Wireframe({
   order,
+  place,
   primary = order.find((key) => key !== "status" && key),
 }: {
   order: readonly string[];
   primary?: string;
+  place?: (index: number, key?: string) => void;
 }) {
   return (
     <figure className="mx-auto w-full max-w-xs rounded-2xl border-2 border-stone-300 bg-stone-50 p-4">
@@ -56,7 +60,28 @@ function Wireframe({
                   : "rounded-md border border-stone-300 p-3 text-center text-emerald-950"
             }
           >
-            {components[key as Component] ?? "Empty slot"}
+            {place ? (
+              <button
+                type="button"
+                className="w-full min-h-11 rounded text-sm font-semibold"
+                aria-label={`Place in ${slots[index]} slot: ${components[key as Component] ?? "empty"}`}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  place(
+                    index,
+                    event.dataTransfer.getData(
+                      "application/x-dayone-component",
+                    ),
+                  );
+                }}
+                onClick={() => place(index)}
+              >
+                {components[key as Component] ?? `+ ${slots[index]} slot`}
+              </button>
+            ) : (
+              (components[key as Component] ?? "Empty slot")
+            )}
             {key && key !== "status" && (
               <span className="block text-xs">
                 {key === primary ? "Primary action" : "Secondary action"}
@@ -75,6 +100,16 @@ export function DesignerTool({
   disabled,
   onSubmit,
 }: ToolProps) {
+  const [selected, setSelected] = useState("status");
+  function place(index: number, key = selected) {
+    if (!Object.hasOwn(components, key)) return;
+    setSelected(key);
+    setOrder((current) =>
+      current.map((value, i) =>
+        i === index ? key : value === key ? current[index] : value,
+      ),
+    );
+  }
   const [order, setOrder] = useState(["", "", ""]);
   const [choice, setChoice] = useState<"tracking" | "support">("tracking");
   const original = previous.get("wireframe");
@@ -128,6 +163,36 @@ export function DesignerTool({
       )}
       {tool === "designWireframe" && (
         <>
+          <div>
+            <h3 className="font-semibold">Component library</h3>
+            <p className="my-2 text-sm text-muted-foreground">
+              Drag a component onto the phone or select it and tap a slot.
+              Moving an existing component swaps slots.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(components).map(([key, label]) => (
+                <Button
+                  key={key}
+                  type="button"
+                  draggable
+                  aria-pressed={selected === key}
+                  variant={selected === key ? "default" : "outline"}
+                  className="cursor-grab"
+                  onClick={() => setSelected(key)}
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData(
+                      "application/x-dayone-component",
+                      key,
+                    );
+                    event.dataTransfer.effectAllowed = "move";
+                  }}
+                >
+                  <GripVertical aria-hidden="true" size={16} />
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
           <div className="grid min-w-0 gap-4 sm:grid-cols-2">
             <div className="grid min-w-0 content-start gap-3">
               {slots.map((slot, index) => (
@@ -157,7 +222,7 @@ export function DesignerTool({
                 </label>
               ))}
             </div>
-            <Wireframe order={order} />
+            <Wireframe order={order} place={place} />
           </div>
           <SelectField
             label="Ordering rationale"
@@ -217,7 +282,9 @@ function FloorPlan({
   plan,
   expanded = false,
   title,
+  onPlace,
 }: {
+  onPlace?: (row: number, column: number) => void;
   plan: Payload;
   expanded?: boolean;
   title: string;
@@ -231,7 +298,10 @@ function FloorPlan({
   return (
     <figure className="min-w-0 rounded-lg border border-stone-200 p-3">
       <figcaption className="mb-3 font-semibold">{title}</figcaption>
-      <div className="grid grid-cols-6 gap-1 text-xs" aria-hidden="true">
+      <div
+        className="grid grid-cols-6 gap-1 text-xs"
+        aria-hidden={onPlace ? undefined : true}
+      >
         {Array.from({ length: 24 }, (_, index) => {
           const row = Math.floor(index / 6) + 1;
           const column = (index % 6) + 1;
@@ -242,21 +312,36 @@ function FloorPlan({
           );
           const zone = matches[0]?.zone;
           const strip = row === 1 || column === 1;
+          const conflict = matches.length > 1 || Boolean(strip && zone);
+          const symbol = conflict
+            ? "!"
+            : zone
+              ? zoneLabels[zone][0]
+              : index === 0
+                ? "E"
+                : strip
+                  ? "·"
+                  : "";
+          const style = `grid aspect-square place-items-center rounded-md font-semibold ${conflict ? "bg-red-200 text-red-950" : zone ? colors[zone] : strip ? "bg-stone-300" : "bg-stone-100"}`;
+          const occupancy = matches
+            .map((entry) => zoneLabels[entry.zone])
+            .join(", ");
+          if (!onPlace)
+            return (
+              <span key={index} className={style}>
+                {symbol}
+              </span>
+            );
           return (
-            <span
+            <button
               key={index}
-              className={`grid aspect-square place-items-center rounded font-semibold ${matches.length > 1 || (strip && zone) ? "bg-red-200" : zone ? colors[zone] : strip ? "bg-stone-300" : "bg-stone-100"}`}
+              type="button"
+              aria-label={`Row ${row}, column ${column}, ${strip ? "circulation " : ""}${occupancy || "empty"}${conflict ? ", conflict" : ""}`}
+              className={style + " hover:ring-2 hover:ring-emerald-700"}
+              onClick={() => onPlace(row, column)}
             >
-              {matches.length > 1 || (strip && zone)
-                ? "!"
-                : zone
-                  ? zoneLabels[zone][0]
-                  : index === 0
-                    ? "E"
-                    : strip
-                      ? "·"
-                      : ""}
-            </span>
+              {symbol || "+"}
+            </button>
           );
         })}
       </div>
@@ -285,8 +370,65 @@ function PlanEditor({
 }) {
   const [plan, setPlan] = useState(initial);
   const issue = validateLayout(plan, expanded);
+  const [active, setActive] = useState<(typeof zones)[number]>("waiting");
+  const orientation = active + "Orientation";
+  function placeZone(row: number, column: number) {
+    setPlan({
+      ...plan,
+      [active + "Row"]: String(row),
+      [active + "Column"]: String(column),
+      [orientation]: plan[orientation] || "horizontal",
+    });
+  }
   return (
     <>
+      <div className="flex flex-wrap gap-2">
+        {zones.map((zone) => (
+          <Button
+            type="button"
+            key={zone}
+            variant={active === zone ? "default" : "outline"}
+            aria-pressed={active === zone}
+            onClick={() => setActive(zone)}
+          >
+            {zoneLabels[zone]}
+          </Button>
+        ))}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() =>
+            setPlan({
+              ...plan,
+              [orientation]:
+                plan[orientation] === "vertical" ? "horizontal" : "vertical",
+            })
+          }
+        >
+          <RotateCw size={16} aria-hidden="true" />
+          Rotate {zoneLabels[active]}
+        </Button>
+      </div>
+      <p className="text-sm">
+        Select the top-left cell to place or move {zoneLabels[active]} (
+        {plan[orientation] || "horizontal"}). Keep the dotted path clear.
+      </p>
+      <div className="mx-auto w-full max-w-md">
+        <FloorPlan
+          plan={plan}
+          expanded={expanded}
+          title="Kiosk preview"
+          onPlace={placeZone}
+        />
+        <p
+          role="status"
+          className="mt-3 rounded-lg bg-stone-100 p-3 text-sm font-medium"
+        >
+          {typeof issue === "string"
+            ? issue
+            : "All zones fit and circulation is clear."}
+        </p>
+      </div>
       <div className="grid gap-3">
         {zones.map((zone) => (
           <fieldset
@@ -331,12 +473,6 @@ function PlanEditor({
           </fieldset>
         ))}
       </div>
-      <p role="status" className="text-sm">
-        {typeof issue === "string"
-          ? issue
-          : "All zones fit and circulation is clear."}
-      </p>
-      <FloorPlan plan={plan} expanded={expanded} title="Kiosk preview" />
     </>
   );
 }

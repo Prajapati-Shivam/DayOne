@@ -11,20 +11,25 @@ export function SelectField({
   name,
   options,
   initial = "",
+  value,
+  onValueChange,
 }: {
   label: string;
   name: string;
   options: Record<string, string>;
   initial?: string;
+  value?: string;
+  onValueChange?: (next: string) => void;
 }) {
-  const [selected, setSelected] = useState(initial);
+  const [draft, setDraft] = useState(initial);
+  const selected = value ?? draft;
   return (
     <label className="grid min-w-0 gap-1.5 text-sm font-medium">
       {label}
       <NativeSelect
         name={name}
         value={selected}
-        onChange={(event) => setSelected(event.target.value)}
+        onChange={(event) => (onValueChange ?? setDraft)(event.target.value)}
         required
       >
         {!initial && (

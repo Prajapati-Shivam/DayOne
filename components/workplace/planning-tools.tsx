@@ -65,24 +65,59 @@ function PlanPicker({
     <fieldset className="grid gap-2">
       <legend className="mb-2 font-semibold">Release scope</legend>
       <input type="hidden" name="items" value={items.join(",")} />
-      {available.map((key) => (
-        <label key={key} className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={items.includes(key)}
-            onChange={(event) =>
-              change(
-                event.target.checked
-                  ? [...items, key]
-                  : items.filter((item) => item !== key),
-              )
-            }
-          />
-          {backlog[key].label} · {backlog[key].cost}{" "}
-          {backlog[key].cost === 1 ? "point" : "points"}
-        </label>
-      ))}
-      <p role="status" className="mt-2 text-sm">
+      <div className="mb-2 rounded-xl bg-emerald-950 p-4 text-white">
+        <p className="mb-2 font-medium">
+          Sprint capacity · {totalPoints(items)} / {capacity} points
+        </p>
+        <div className="grid grid-cols-6 gap-1" aria-hidden="true">
+          {Array.from({ length: capacity }, (_, i) => (
+            <span
+              key={i}
+              className={`h-2 rounded ${totalPoints(items) > capacity ? "bg-orange-300" : i < totalPoints(items) ? "bg-lime-200" : "bg-white/25"}`}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {available.map((key) => (
+          <label
+            key={key}
+            className="grid cursor-pointer grid-cols-[auto_1fr] items-start gap-2 rounded-xl border border-border p-4 text-sm has-checked:border-emerald-600 has-checked:bg-emerald-50"
+          >
+            <span className="col-span-2 text-xs font-semibold text-emerald-900">
+              {items.includes(key)
+                ? `In scope · Priority ${items.indexOf(key) + 1}`
+                : "Backlog"}
+            </span>
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-emerald-800"
+              checked={items.includes(key)}
+              onChange={(event) =>
+                change(
+                  event.target.checked
+                    ? [...items, key]
+                    : items.filter((item) => item !== key),
+                )
+              }
+            />
+            <span className="font-semibold">
+              {backlog[key].label} · {backlog[key].cost}{" "}
+              {backlog[key].cost === 1 ? "point" : "points"}
+            </span>
+            {key === "validation" && (
+              <span className="col-span-2 text-xs">
+                Depends on address normalization
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Select in priority order. Deselect and add again to move an item to the
+        end.
+      </p>
+      <p role="status" className="mt-2 text-sm font-semibold">
         {capacity - totalPoints(items)} points remaining.
         {items.includes("validation") &&
           !items.includes("normalization") &&
@@ -185,7 +220,19 @@ function DeliveryTable() {
   const [trim, setTrim] = useState(false);
   const [filter, setFilter] = useState("");
   const rows = deliveryRows(deduplicate, trim);
-  const visible = rows.filter((row) => !filter || row.region === filter);
+  type Column = "id" | "region" | "outcome";
+  const [sort, setSort] = useState<{ key: Column; ascending: boolean }>({
+    key: "id",
+    ascending: true,
+  });
+  const visible = rows
+    .filter((row) => !filter || row.region === filter)
+    .sort(
+      (a, b) =>
+        a[sort.key].localeCompare(b[sort.key]) * (sort.ascending ? 1 : -1),
+    );
+  const raw = deliveryRows(false, false);
+  const trimmed = raw.filter((row) => row.region !== row.region.trim()).length;
   return (
     <>
       <fieldset className="grid gap-2 text-sm">
@@ -235,23 +282,76 @@ function DeliveryTable() {
           Reset filter
         </Button>
       )}
-      <div className="overflow-x-auto">
+      <div
+        role="status"
+        className="grid grid-cols-3 gap-2 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-950"
+      >
+        <p>
+          <strong className="block text-xl">{visible.length}</strong>Visible
+          rows
+        </p>
+        <p>
+          <strong className="block text-xl">{raw.length - rows.length}</strong>
+          Duplicates removed
+        </p>
+        <p>
+          <strong className="block text-xl">{trim ? trimmed : 0}</strong>Labels
+          trimmed
+        </p>
+      </div>
+      <div
+        className="min-w-0 overflow-x-auto rounded-lg border border-border"
+        tabIndex={0}
+        role="region"
+        aria-label="Delivery spreadsheet"
+      >
         <table className="w-full text-left text-sm">
           <caption className="mb-2 text-left font-semibold">
             Visible delivery records
           </caption>
           <thead>
             <tr>
-              <th scope="col">Delivery</th>
-              <th scope="col">Region</th>
-              <th scope="col">Outcome</th>
+              {(["id", "region", "outcome"] as const).map((key) => (
+                <th
+                  className="bg-stone-100"
+                  key={key}
+                  scope="col"
+                  aria-sort={
+                    key !== sort.key
+                      ? "none"
+                      : sort.ascending
+                        ? "ascending"
+                        : "descending"
+                  }
+                >
+                  <button
+                    type="button"
+                    className="min-h-11 px-2 font-semibold"
+                    onClick={() =>
+                      setSort({
+                        key,
+                        ascending: key !== sort.key || !sort.ascending,
+                      })
+                    }
+                  >
+                    {
+                      { id: "Delivery", region: "Region", outcome: "Outcome" }[
+                        key
+                      ]
+                    }{" "}
+                    <span aria-hidden="true">
+                      {sort.key !== key ? "↕" : sort.ascending ? "↑" : "↓"}
+                    </span>
+                  </button>
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {visible.map((row, index) => (
               <tr
                 key={`${row.id}-${index}`}
-                className="border-t border-stone-200"
+                className="border-t border-stone-200 even:bg-stone-50 hover:bg-emerald-50 [&>*]:border-r [&>*]:border-border [&>*]:px-2"
               >
                 <th scope="row" className="py-1.5 font-normal">
                   {row.id}
@@ -261,7 +361,13 @@ function DeliveryTable() {
                     ? row.region
                     : `“${row.region}” (extra spaces)`}
                 </td>
-                <td>{row.outcome}</td>
+                <td
+                  className={
+                    row.outcome === "late" ? "font-semibold text-amber-900" : ""
+                  }
+                >
+                  {row.outcome}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -404,8 +510,40 @@ export function AnalystTool({ tool, previous, disabled, onSubmit }: ToolProps) {
 function CampaignAllocation({ budget }: { budget: number }) {
   const [senders, setSenders] = useState("0");
   const [merchants, setMerchants] = useState("0");
+  const spent = Number(senders) + Number(merchants);
   return (
     <>
+      <div className="grid gap-3 rounded-xl bg-emerald-950 p-5 text-white">
+        <h3 className="font-semibold">
+          Campaign budget · {spent} / {budget} credits
+        </h3>
+        <div
+          className="flex h-4 overflow-hidden rounded-full bg-white/20"
+          aria-hidden="true"
+        >
+          <span
+            className="bg-lime-200"
+            style={{
+              width: `${(100 * Number(senders)) / Math.max(budget, spent)}%`,
+            }}
+          />
+          <span
+            className="bg-sky-300"
+            style={{
+              width: `${(100 * Number(merchants)) / Math.max(budget, spent)}%`,
+            }}
+          />
+        </div>
+        <p className="flex flex-wrap gap-4 text-sm">
+          <span className="text-lime-200">Senders · {senders}</span>
+          <span className="text-sky-200">Merchants · {merchants}</span>
+        </p>
+        {spent > budget && (
+          <p className="text-amber-200">
+            Over budget by {spent - budget} credits
+          </p>
+        )}
+      </div>
       {(
         [
           ["senders", senders, setSenders, "search"],
@@ -436,6 +574,16 @@ function CampaignAllocation({ budget }: { budget: number }) {
               </NativeSelectOption>
             </NativeSelect>
           </label>
+          <input
+            type="range"
+            aria-label={`${packages[key].label} credits`}
+            min={0}
+            max={300}
+            step={150}
+            value={credits}
+            onChange={(event) => setCredits(event.target.value)}
+            className="h-8 w-full accent-emerald-800 sm:col-span-2"
+          />
         </fieldset>
       ))}
       <p role="status" className="text-sm">
@@ -475,7 +623,20 @@ export function MarketingTool({ tool, disabled, onSubmit }: ToolProps) {
                     {row.label}
                   </th>
                   <td>{row.spend} credits</td>
-                  <td>{row.signups}</td>
+                  <td>
+                    {row.signups}
+                    <div
+                      aria-hidden="true"
+                      className="mt-1 h-2 rounded bg-stone-100"
+                    >
+                      <div
+                        className="h-2 rounded bg-emerald-700"
+                        style={{
+                          width: `${(row.signups / Math.max(...Object.values(packages).map((item) => item.signups))) * 100}%`,
+                        }}
+                      />
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>

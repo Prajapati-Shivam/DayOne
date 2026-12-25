@@ -1,0 +1,38 @@
+components/workplace/design-tools.tsx 261ms (unchanged)
+components/workplace/developer-tools.tsx 69ms (unchanged)
+components/workplace/fields.tsx 23ms (unchanged)
+components/workplace/planning-tools.tsx 126ms (unchanged)
+components/workplace/workspace.tsx 128ms (unchanged)
+components/reports/history.tsx 55ms (unchanged)
+components/reports/report-view.tsx 38ms (unchanged)
+components/reports/use-history.tsx 18ms (unchanged)
+e2e/alternate.spec.ts 41ms (unchanged)
+e2e/design.spec.ts 21ms (unchanged)
+e2e/developer.spec.ts 51ms (unchanged)
+e2e/enhancements.spec.ts 7ms (unchanged)
+e2e/planning.spec.ts 32ms (unchanged)
+e2e/quality.spec.ts 92ms (unchanged)
+e2e/release.spec.ts 26ms (unchanged)
+e2e/smoke.spec.ts 4ms (unchanged)
+e2e/tools.spec.ts 25ms
+
+> dayone@0.1.0 test:e2e
+> playwright test e2e/tools.spec.ts
+
+[WebServer] (node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 e2e\tools.spec.ts:9:5 › review lines and test console track the draft (3.7s)
+  ok 2 e2e\tools.spec.ts:27:5 › wireframe library supports dragging and keyboard swaps (2.0s)
+  ok 3 e2e\tools.spec.ts:58:5 › floor cells move and rotate the selected zone (1.6s)
+  ok 4 e2e\tools.spec.ts:73:5 › backlog prioritizes selected scope and restores capacity (1.2s)
+  ok 5 e2e\tools.spec.ts:84:5 › sorting preserves cleaning rules and region filters (1.2s)
+  ok 6 e2e\tools.spec.ts:96:5 › allocation sliders and selects share a single draft (1.9s)
+
+  6 passed (17.5s)
