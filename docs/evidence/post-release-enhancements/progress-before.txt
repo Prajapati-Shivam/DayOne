@@ -1,0 +1,44 @@
+> dayone@0.1.0 test:e2e
+> playwright test e2e/enhancements.spec.ts
+
+[WebServer] (node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 e2e\enhancements.spec.ts:3:5 › the timeline counts the briefing, resumes and resets after confirmation (9.3s)
+
+
+  1) e2e\enhancements.spec.ts:3:5 › the timeline counts the briefing, resumes and resets after confirmation
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('progressbar', { name: 'Workday progress' })
+    Expected: "1"
+    Received: "0"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" with timeout 5000ms
+      - waiting for getByRole('progressbar', { name: 'Workday progress' })
+        9 × locator resolved to <progress max="4" value="0" aria-label="Workday progress" class="h-2 w-28 overflow-hidden rounded-full accent-emerald-700"></progress>
+          - unexpected value "0"
+
+
+       7 |  await expect(progress).toHaveAttribute("value","0");
+       8 |  await page.getByRole("button",{name:"Open assignment"}).press("Enter");
+    >  9 |  await expect(progress).toHaveAttribute("value","1");
+         |                         ^
+      10 |  await expect(progress).toHaveAttribute("max","5");
+      11 |  await page.reload();
+      12 |  await expect(page.getByText("1 of 5 steps complete")).toBeVisible();
+        at <repo>\e2e\enhancements.spec.ts:9:25
+
+    Error Context: test-results\enhancements-the-timeline--023a8-d-resets-after-confirmation\error-context.md
+
+  1 failed
+    e2e\enhancements.spec.ts:3:5 › the timeline counts the briefing, resumes and resets after confirmation
