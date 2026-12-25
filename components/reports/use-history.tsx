@@ -41,15 +41,26 @@ export function HistoryStatus({
 }) {
   if (unavailable)
     return (
-      <p role="alert">
+      <p
+        role="alert"
+        className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950"
+      >
         Browser storage is unavailable. You can still play a workday in this
         tab.
       </p>
     );
-  if (!history) return <p role="status">Checking saved work…</p>;
+  if (!history)
+    return (
+      <p role="status" className="rounded-lg bg-stone-100 p-4 text-sm">
+        Checking saved work…
+      </p>
+    );
   if (history.unreadable)
     return (
-      <p role="alert">
+      <p
+        role="alert"
+        className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950"
+      >
         Some reports could not be read. Your other reports are available.
       </p>
     );

@@ -57,7 +57,14 @@ test("wireframe library supports dragging and keyboard swaps", async ({
 
 test("floor cells move and rotate the selected zone", async ({ page }) => {
   await openTask(page, "architect");
-  await page.getByRole("button", { name: /Row 2, column 2/ }).click();
+  const entrance = page.getByRole("button", { name: /Row 1, column 1,/ });
+  await entrance.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("button", { name: /Row 2, column 2/ }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
   await page
     .getByRole("button", { name: "Storage", exact: true })
     .press("Enter");
@@ -74,6 +81,8 @@ test("backlog prioritizes selected scope and restores capacity", async ({
   page,
 }) => {
   await openTask(page, "product");
+  await page.getByRole("button", { name: "Submit work" }).press("Enter");
+  await expect(page.getByRole("main").getByRole("alert")).toBeFocused();
   await page.getByLabel(/Address normalization ·/).check();
   await expect(page.getByText("In scope · Priority 1")).toBeVisible();
   await expect(page.getByText("4 points remaining.")).toBeVisible();

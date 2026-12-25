@@ -94,6 +94,10 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
   const repository = useRef<WorkspaceRepository | null>(null);
   const saving = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const alert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) alert.current?.focus();
+  }, [error]);
   const run = session?.run;
   const activeNode = run?.node;
   const hasSession = session !== null;
@@ -135,7 +139,7 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
 
   useEffect(() => {
     if (hasSession) heading.current?.focus();
-  }, [hasSession, activeNode?.id, selectedReport]);
+  }, [hasSession, activeNode?.id, selectedReport, run?.envelope.runId]);
 
   async function save(next: Run, completed?: Report) {
     if (!session || saving.current) return;
@@ -233,6 +237,7 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
           ? node.outcome === report.outcome
           : node.id === activeNode?.id)),
   );
+  const handoffPending = !timeline.some((node) => node.kind === "handoff");
   const repair = selectedRepair(
     actionLog.find((action) => action.nodeId === "review")?.payload,
   );
@@ -275,12 +280,14 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
           Storage is unavailable. Work in this tab may be lost on reload.
         </p>
       )}
-      {error && (
-        <p role="alert" className="mb-5 rounded-md bg-red-50 p-3 text-red-950">
-          {error}
+      {!session && (
+        <p
+          role="status"
+          className="rounded-xl border border-border bg-white p-6 font-medium"
+        >
+          Opening your workspace…
         </p>
       )}
-      {!session && <p role="status">Opening your workspace…</p>}
       {session && (
         <div className="grid items-start gap-6 md:grid-cols-[17rem_minmax(0,1fr)]">
           <Card role="complementary" className="gap-5 p-4 md:p-5">
@@ -303,49 +310,71 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
               className={showTimeline ? "grid gap-5" : "hidden gap-5 md:grid"}
             >
               <section aria-labelledby="timeline-heading">
-                <h2 id="timeline-heading" className="font-semibold">
+                <h2
+                  id="timeline-heading"
+                  className="sr-only font-semibold md:not-sr-only"
+                >
                   Task board and timeline
                 </h2>
                 <ol className="mt-4 grid gap-2 text-sm">
-                  {timeline.map(
-                    (node) =>
-                      node.kind !== "end" && (
-                        <li
-                          key={node.id}
-                          className="grid grid-cols-[1.5rem_1fr] gap-3 rounded-lg p-2 aria-[current=step]:bg-emerald-50 aria-[current=step]:text-emerald-950"
-                          aria-current={
-                            !report && node.id === activeNode?.id
-                              ? "step"
-                              : undefined
-                          }
+                  {timeline.map((node) => {
+                    if (node.kind === "end") return null;
+                    const complete =
+                      Boolean(report) || visited.includes(node.id);
+                    const current = !complete && node.id === activeNode?.id;
+                    const ready =
+                      !run &&
+                      !report &&
+                      !session.corrupt &&
+                      node.kind === "brief";
+                    return (
+                      <li
+                        key={node.id}
+                        className="grid grid-cols-[1.5rem_1fr] gap-3 rounded-lg p-2 aria-[current=step]:bg-emerald-50 aria-[current=step]:text-emerald-950"
+                        aria-current={current ? "step" : undefined}
+                      >
+                        <span
+                          className="grid size-6 place-items-center rounded-full bg-stone-100 text-stone-600"
+                          aria-hidden="true"
                         >
-                          <span
-                            className="grid size-6 place-items-center rounded-full bg-stone-100 text-stone-600"
-                            aria-hidden="true"
-                          >
-                            {report || visited.includes(node.id) ? (
-                              <Check size={16} className="text-emerald-800" />
-                            ) : node.id === activeNode?.id ? (
-                              <Clock3 size={16} className="text-emerald-800" />
-                            ) : (
-                              <LockKeyhole size={14} />
-                            )}
+                          {complete ? (
+                            <Check size={16} className="text-emerald-800" />
+                          ) : current || ready ? (
+                            <Clock3 size={16} className="text-emerald-800" />
+                          ) : (
+                            <LockKeyhole size={14} />
+                          )}
+                        </span>
+                        <div>
+                          <span className="font-semibold">
+                            {node.time} · {node.title}
                           </span>
-                          <div>
-                            <span className="font-semibold">
-                              {node.time} · {node.title}
-                            </span>
-                            <br />
-                            <span className="text-xs leading-relaxed text-muted-foreground">
-                              {report || visited.includes(node.id)
-                                ? "Complete"
-                                : node.id === activeNode?.id
+                          <br />
+                          <span className="text-xs leading-relaxed text-muted-foreground">
+                            {complete
+                              ? "Complete"
+                              : ready
+                                ? "Ready to start"
+                                : current
                                   ? "Current step"
                                   : "Locked until the preceding step is complete"}
-                            </span>
-                          </div>
-                        </li>
-                      ),
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                  {handoffPending && (
+                    <li className="grid grid-cols-[1.5rem_1fr] gap-3 p-2">
+                      <span className="grid size-6 place-items-center rounded-full bg-stone-100 text-stone-600">
+                        <LockKeyhole size={14} aria-hidden="true" />
+                      </span>
+                      <div>
+                        <strong>Workday handoff</strong>
+                        <p className="text-xs text-muted-foreground">
+                          Follows your decision
+                        </p>
+                      </div>
+                    </li>
                   )}
                 </ol>
               </section>
@@ -417,6 +446,16 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
                   value={completedSteps}
                 />
               </div>
+            )}
+            {error && (
+              <p
+                ref={alert}
+                tabIndex={-1}
+                role="alert"
+                className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-red-950"
+              >
+                {error}
+              </p>
             )}
             {report ? (
               <>

@@ -48,7 +48,7 @@ function Wireframe({
       <figcaption className="mb-4 text-sm font-semibold">
         Mobile preview
       </figcaption>
-      <ol className="grid gap-3">
+      <ol className="grid gap-3" aria-live={place ? "polite" : undefined}>
         {order.map((key, index) => (
           <li
             key={index}
@@ -63,7 +63,7 @@ function Wireframe({
             {place ? (
               <button
                 type="button"
-                className="w-full min-h-11 rounded text-sm font-semibold"
+                className="w-full min-h-11 rounded text-sm font-semibold focus-visible:outline-current"
                 aria-label={`Place in ${slots[index]} slot: ${components[key as Component] ?? "empty"}`}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
@@ -289,6 +289,7 @@ function FloorPlan({
   expanded?: boolean;
   title: string;
 }) {
+  const [cursor, setCursor] = useState(0);
   const placed = layout(plan, expanded);
   const colors = {
     waiting: "bg-amber-100",
@@ -338,6 +339,22 @@ function FloorPlan({
               type="button"
               aria-label={`Row ${row}, column ${column}, ${strip ? "circulation " : ""}${occupancy || "empty"}${conflict ? ", conflict" : ""}`}
               className={style + " hover:ring-2 hover:ring-emerald-700"}
+              tabIndex={index === cursor ? 0 : -1}
+              onFocus={() => setCursor(index)}
+              onKeyDown={(event) => {
+                const offsets: Record<string, number> = {
+                  ArrowUp: -6,
+                  ArrowDown: 6,
+                  ArrowLeft: column === 1 ? 0 : -1,
+                  ArrowRight: column === 6 ? 0 : 1,
+                };
+                const offset = offsets[event.key];
+                if (offset === undefined) return;
+                event.preventDefault();
+                const cells =
+                  event.currentTarget.parentElement?.querySelectorAll("button");
+                cells?.[index + offset]?.focus();
+              }}
               onClick={() => onPlace(row, column)}
             >
               {symbol || "+"}
@@ -347,8 +364,12 @@ function FloorPlan({
       </div>
       <p className="mt-2 text-xs">
         E entrance · W waiting · R reception · S storage · ! conflict
+        {onPlace && " · Arrow keys move, Enter places."}
       </p>
-      <ul className="mt-2 space-y-1 text-sm">
+      <ul
+        className="mt-2 space-y-1 text-sm"
+        aria-live={onPlace ? "polite" : undefined}
+      >
         {describePlan(plan, expanded).map((text, index) => (
           <li key={index}>
             {placed[index].row && placed[index].column
