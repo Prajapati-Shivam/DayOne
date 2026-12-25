@@ -82,7 +82,8 @@ function hydrate(
 export function Workspace({ slot }: { slot: WorkspaceSlot }) {
   const demo = slot === "developer-demo";
   const role = demo ? "developer" : slot;
-  const { scenario, references, summary } = careers[role];
+  const { scenario, references, summary, profession, skills, tools, minutes } =
+    careers[role];
   const RoleTool = role === "developer" ? null : roleTools[role];
   const [session, setSession] = useState<Session | null>(null);
   const [memoryOnly, setMemoryOnly] = useState(false);
@@ -555,7 +556,43 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
               </p>
             ) : (
               <>
-                <p className="mb-4">{summary}</p>
+                <div className="mb-5 grid gap-5">
+                  <p className="text-lg leading-relaxed">{profession}</p>
+                  <section className="rounded-xl bg-emerald-50 p-5">
+                    <h3 className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                      Today at Harbor Parcel{" "}
+                      <span className="inline-flex items-center gap-2 text-sm">
+                        <Clock3 size={16} aria-hidden="true" />
+                        About {minutes} minutes
+                      </span>
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed">{summary}</p>
+                  </section>
+                  <div>
+                    <h3 className="mb-2 font-semibold">
+                      Skills you’ll practice
+                    </h3>
+                    <ul className="flex flex-wrap gap-2">
+                      {skills.map((skill) => (
+                        <li
+                          className="rounded-full border border-border px-3 py-1 text-sm"
+                          key={skill}
+                        >
+                          {skill}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">Your tools</h3>
+                    <p className="mt-1 text-sm">{tools}</p>
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Start with the inbox. Check the task board for reference
+                    documents, then submit each task to unlock the next step.{" "}
+                    {demo && "Follow the hints in each assignment."}
+                  </p>
+                </div>
                 <Button disabled={busy} onClick={() => start(false)}>
                   Start workday
                 </Button>

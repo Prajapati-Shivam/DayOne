@@ -38,7 +38,17 @@ test("a fresh production visit loads local assets and each career's reference do
     ["architect", "Concept grid"],
   ]) {
     await page.goto(`/work/${slot}`);
+    await expect(
+      page.getByRole("heading", { name: "Skills you’ll practice" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Your tools" }),
+    ).toBeVisible();
+    await expect(page.getByText("About 15 minutes")).toBeVisible();
     await page.getByRole("button", { name: "Start workday" }).click();
+    await expect(page.getByRole("heading", { name: "Your tools" })).toHaveCount(
+      0,
+    );
     await expect(page.getByRole("region", { name: "Inbox" })).toContainText(
       "09:00",
     );

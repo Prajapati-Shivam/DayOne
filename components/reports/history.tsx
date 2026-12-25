@@ -13,7 +13,7 @@ import { Wordmark } from "@/components/wordmark";
 import { careers, isWorkspaceSlot } from "@/lib/simulation/catalog";
 import { HistoryStatus, useHistory, type History } from "./use-history";
 import type { Report } from "@/lib/simulation/engine";
-import { ReportView } from "./report-view";
+import { formatRating, ReportView } from "./report-view";
 
 function reportLabel(report: Report) {
   const date = new Date(report.completedAt).toLocaleString();
@@ -79,9 +79,18 @@ function ComparisonSetup({ history }: { history: History }) {
             {saved ? saved.role : "Guided Developer demo"}
           </h2>
           <p className="leading-relaxed text-muted-foreground">
-            {saved
-              ? saved.title
-              : "Follow hints as you fix a shipping rule, test checkout, and decide how to release the change."}
+            {saved ? (
+              <>
+                {saved.title}
+                <span className="mt-2 block text-sm">
+                  Completed {new Date(saved.completedAt).toLocaleDateString()} ·
+                  Enjoyment {formatRating(saved.reflection.enjoyment)} ·
+                  Confidence {formatRating(saved.reflection.confidence)}
+                </span>
+              </>
+            ) : (
+              "Follow hints as you fix a shipping rule, test checkout, and decide how to release the change."
+            )}
           </p>
           <Button asChild className="mt-auto self-start">
             {saved ? (
@@ -144,6 +153,68 @@ function ComparisonSetup({ history }: { history: History }) {
         </section>
       )}
     </>
+  );
+}
+
+function CareerHistory({ history }: { history: History }) {
+  const active = history.slots.filter(
+    (slot) => typeof slot === "string" && isWorkspaceSlot(slot),
+  );
+  const reports = history.reports;
+  const roles = new Set([
+    ...reports.map((report) => report.role),
+    ...active.map(
+      (slot) =>
+        careers[slot === "developer-demo" ? "developer" : slot].scenario.role,
+    ),
+  ]);
+  return (
+    <section className="mb-7 grid min-w-0 gap-3" aria-label="Career history">
+      <h2 className="text-xl font-semibold tracking-tight">
+        Explored professions · {roles.size}
+      </h2>
+      {active.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {active.map((slot) => (
+            <Button asChild variant="outline" key={slot}>
+              <Link href={`/work/${slot}`}>
+                Resume{" "}
+                {slot === "developer-demo"
+                  ? "guided Developer demo"
+                  : careers[slot].scenario.role}
+              </Link>
+            </Button>
+          ))}
+        </div>
+      )}
+      <div className="divide-y divide-border rounded-xl border border-border bg-white">
+        {reports.map((report) => (
+          <Link
+            key={report.runId}
+            href={`/report/${report.runId}`}
+            className="grid gap-2 px-4 py-3 text-sm hover:bg-emerald-50 focus-visible:outline-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-center"
+          >
+            <span className="font-semibold">
+              {report.role}
+              {report.slot === "developer-demo" ? " · Guided" : ""}
+            </span>
+            <span>
+              {report.title}
+              <span className="block text-xs text-muted-foreground">
+                Completed {new Date(report.completedAt).toLocaleString()}
+              </span>
+            </span>
+            <span className="text-muted-foreground">
+              Enjoyment {formatRating(report.reflection.enjoyment)} · Confidence{" "}
+              {formatRating(report.reflection.confidence)}
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-primary">
+              View report <ArrowRight size={16} aria-hidden="true" />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -259,7 +330,11 @@ export function HistoryPage({ runId }: { runId?: string }) {
           )}
           {first && second && (
             <>
-              <div className="mb-6 grid gap-4 sm:grid-cols-2">
+              <CareerHistory history={history} />
+              <h2 className="mb-3 text-xl font-semibold tracking-tight">
+                Compare two attempts
+              </h2>
+              <div className="mb-6 grid gap-4 rounded-xl border border-border bg-white p-4 sm:grid-cols-2">
                 <ReportPicker
                   label="First report"
                   reports={reports}

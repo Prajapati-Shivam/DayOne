@@ -1,0 +1,94 @@
+components/workplace/design-tools.tsx 379ms (unchanged)
+components/workplace/developer-tools.tsx 74ms (unchanged)
+components/workplace/fields.tsx 27ms (unchanged)
+components/workplace/planning-tools.tsx 166ms (unchanged)
+components/workplace/workspace.tsx 137ms
+components/reports/history.tsx 100ms
+components/reports/report-view.tsx 51ms (unchanged)
+components/reports/use-history.tsx 18ms (unchanged)
+e2e/alternate.spec.ts 45ms (unchanged)
+e2e/design.spec.ts 29ms (unchanged)
+e2e/developer.spec.ts 94ms
+e2e/enhancements.spec.ts 5ms (unchanged)
+e2e/planning.spec.ts 93ms (unchanged)
+e2e/quality.spec.ts 67ms (unchanged)
+e2e/release.spec.ts 32ms
+e2e/smoke.spec.ts 5ms (unchanged)
+e2e/tools.spec.ts 33ms (unchanged)
+
+> dayone@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 111ms
+- Experiments (use with caution):
+  · turbopackPluginRuntimeStrategy: "workerThreads"
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.1s
+  Running TypeScript ...
+  Finished TypeScript in 8.5s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/5) ...
+  Generating static pages using 3 workers (1/5)
+  Generating static pages using 3 workers (2/5)
+  Generating static pages using 3 workers (3/5)
+✓ Generating static pages using 3 workers (5/5) in 2.2s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /compare
+├ ○ /icon
+├ ƒ /report/[runId]
+└ ƒ /work/[slot]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+> dayone@0.1.0 test:e2e
+> playwright test e2e/developer.spec.ts e2e/planning.spec.ts e2e/release.spec.ts e2e/quality.spec.ts
+
+[WebServer] (node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 16 tests using 2 workers
+
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 e2e\planning.spec.ts:58:5 › Product Manager revises a feasible plan after the support escalation (6.4s)
+  ok  3 e2e\planning.spec.ts:64:5 › Data Analyst cleans, charts, and publishes the corrected regional rate (6.4s)
+  ok  1 e2e\developer.spec.ts:3:5 › guided Developer workday resumes after reload and archives both endings (18.6s)
+  ok  5 e2e\developer.spec.ts:174:5 › an unreadable save can be restarted without losing another slot (3.3s)
+  ok  4 e2e\planning.spec.ts:112:5 › Digital Marketer compares pilot results and splits the reduced budget (9.7s)
+  ok  6 e2e\developer.spec.ts:210:5 › storage failure keeps the current workday playable with a warning (2.0s)
+  ok  7 e2e\quality.spec.ts:14:5 › comparison offers a guided start and a saved workday shortcut on mobile (3.6s)
+  ok  8 e2e\developer.spec.ts:226:5 › restart confirms slot replacement and preserves the guided demo (4.7s)
+  ok  9 e2e\quality.spec.ts:38:5 › the hub offers six named workdays and honors reduced motion (2.7s)
+  ok 11 e2e\quality.spec.ts:73:5 › a stale tab reloads the accepted step and cannot overwrite the newer repair (5.0s)
+  ok 12 e2e\quality.spec.ts:110:5 › a weaker Developer answer produces actionable feedback and survives a direct report reload (4.4s)
+Instruction contrast {"foreground":"rgb(78, 96, 86)","background":"rgb(255, 254, 250)","size":"14px","ratio":6.645178693219875}
+  ok 10 e2e\release.spec.ts:3:5 › a fresh production visit loads local assets and each career's reference documents (11.6s)
+  ok 13 e2e\quality.spec.ts:155:5 › normal-size landing page instructions meet the WCAG AA contrast threshold (2.9s)
+Button contrast Find your first day {"foreground":"rgb(255, 255, 255)","background":"rgb(23, 70, 50)","size":"13px","ratio":10.722200987396675}
+Button contrast Open UI/UX Designer workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Architect workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+  ok 14 e2e\release.spec.ts:70:5 › a rejected write keeps the current task playable and preserves the durable checkpoint (3.7s)
+Button contrast Open Developer workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Product Manager workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Data Analyst workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Digital Marketer workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+  ok 15 e2e\quality.spec.ts:207:5 › link buttons retain readable labels on the career hub (3.0s)
+Selected field contrast {"foreground":"rgb(23, 34, 30)","background":"rgb(255, 255, 255)","size":"14px","ratio":16.355265664789478}
+  ok 16 e2e\quality.spec.ts:231:5 › the Developer review keeps the selected field readable and keyboard accessible (1.5s)
+
+  16 passed (59.5s)

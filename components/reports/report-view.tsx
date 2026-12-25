@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { Report } from "@/lib/simulation/engine";
 import { saveReflection } from "@/lib/simulation/storage";
 
-function formatRating(value: number | null) {
+export function formatRating(value: number | null) {
   return value === null ? "Skipped" : `${value}/5`;
 }
 

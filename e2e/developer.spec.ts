@@ -135,6 +135,40 @@ test("guided Developer workday resumes after reload and archives both endings", 
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
+  const history = page.getByRole("region", { name: "Career history" });
+  await expect(history.getByRole("link")).toHaveCount(2);
+  // Add a pre-reflection snapshot to this isolated browser profile.
+  const legacyId = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("dayone");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const id = crypto.randomUUID();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("reports", "readwrite");
+      const store = tx.objectStore("reports");
+      const request = store.getAll();
+      request.onsuccess = () => {
+        const legacy = request.result[0];
+        delete legacy.reflection;
+        store.add({ ...legacy, runId: id }, id);
+      };
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+    return id;
+  });
+  await page.reload();
+  await expect(history.getByRole("link")).toHaveCount(3);
+  await page.getByLabel("First report").selectOption(legacyId);
+  await expect(
+    page.getByRole("article").first().getByText("Enjoyment: Skipped"),
+  ).toBeVisible();
+  await history.locator(`a[href="/report/${legacyId}"]`).click();
+  await expect(page.getByLabel("Enjoyment")).toHaveValue("");
+  await expect(page.getByRole("heading", { name: /· 2\/2/ })).toHaveCount(3);
 });
 
 test("an unreadable save can be restarted without losing another slot", async ({
