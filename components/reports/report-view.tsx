@@ -5,6 +5,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { useState, type FormEvent } from "react";
+import { CheckCircle2, CircleDashed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Report } from "@/lib/simulation/engine";
 import { saveReflection } from "@/lib/simulation/storage";
@@ -112,8 +113,12 @@ export function ReportView({
 }) {
   return (
     <section className="grid gap-4">
-      <h2 className="text-2xl font-semibold">{report.title}</h2>
-      <p>{report.summary}</p>
+      <div className="rounded-xl bg-primary p-5 text-primary-foreground">
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {report.title}
+        </h2>
+        <p className="mt-2 leading-relaxed text-emerald-50">{report.summary}</p>
+      </div>
       {onUpdate ? (
         <ReflectionForm
           report={report}
@@ -121,9 +126,13 @@ export function ReportView({
           memoryOnly={memoryOnly}
         />
       ) : (
-        <div className="grid gap-1 text-sm">
-          <p>Enjoyment: {formatRating(report.reflection.enjoyment)}</p>
-          <p>Confidence: {formatRating(report.reflection.confidence)}</p>
+        <div className="flex flex-wrap gap-2 text-sm font-medium">
+          <p className="rounded-lg bg-emerald-50 px-3 py-2">
+            Enjoyment: {formatRating(report.reflection.enjoyment)}
+          </p>
+          <p className="rounded-lg bg-emerald-50 px-3 py-2">
+            Confidence: {formatRating(report.reflection.confidence)}
+          </p>
         </div>
       )}
       <p className="text-sm text-stone-600">
@@ -133,7 +142,7 @@ export function ReportView({
       {report.artifacts.map((artifact) => (
         <article
           key={artifact.criterion}
-          className="rounded-md border border-stone-200 p-4"
+          className="rounded-xl border border-border p-4"
         >
           <h3 className="font-semibold">
             {artifact.criterion} ·{" "}
@@ -144,11 +153,26 @@ export function ReportView({
               <li key={index}>{value}</li>
             ))}
           </ul>
-          <ul className="mt-3 space-y-1 text-sm">
+          <ul className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
             {artifact.checks.map((item) => (
-              <li key={item.explanation}>
-                <strong>{item.passed ? "Met" : "Try next time"}:</strong>{" "}
-                {item.explanation}
+              <li key={item.explanation} className="flex items-start gap-2">
+                {item.passed ? (
+                  <CheckCircle2
+                    className="mt-0.5 shrink-0 text-emerald-700"
+                    size={16}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <CircleDashed
+                    className="mt-0.5 shrink-0 text-amber-800"
+                    size={16}
+                    aria-hidden="true"
+                  />
+                )}
+                <span>
+                  <strong>{item.passed ? "Met" : "Try next time"}:</strong>{" "}
+                  {item.explanation}
+                </span>
               </li>
             ))}
           </ul>

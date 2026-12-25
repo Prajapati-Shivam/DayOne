@@ -1,0 +1,14 @@
+﻿Act as an independent senior reviewer for DayOne. Read AGENTS.md, architecture, ADRs, QA report and acceptance criteria. Inspect Git status and the entire integrated codebase. Review first, before editing; produce findings with severity, file/location, impact, reproduction/evidence and minimal remediation. Do not invent vulnerabilities or claim a formal security audit.
+
+Review:
+- correctness: branch/state invariants, events, scoring, feedback, repeat actions, persisted data and role-specific task validation;
+- maintainability: duplicated behavior, module boundaries, schema contracts, naming, error handling and tests;
+- security/privacy: unsafe HTML rendering, arbitrary code execution, untrusted scenario inputs, exposed secrets, dependency risks, storage abuse and permission boundaries; review relevant deployment config;
+- accessibility/usability: semantic HTML, keyboard-only navigation, focus restoration, status announcements, alternative text, contrast, reduced motion, mobile responsiveness and clear report labels;
+- performance: initial load/build output, unnecessarily heavy dependencies/rendering and realistic scenario size. Establish a reproducible baseline, then measure changes under comparable conditions using available tools. Do not promise improvements that were not measured.
+
+Write docs/review-report.md with prioritized findings, evidence and proposed fixes. Then address verified critical/high issues and a small number of meaningful medium issues, maintaining feature behavior. Run targeted regression checks and full test/lint/typecheck/build after fixes. Where actual browser tooling is available, inspect desktop and mobile layouts; otherwise say that manual testing remains required. Run dependency/security checks supported by the stack and report limitations.
+
+Create docs/evidence/stage-07/record.md, prompt.txt, review findings, real check outputs and before/after metrics or screenshots where measured. Update traceability, known limitations, README and relevant ADRs. Make sure no secret, private data, or misleading assessment claim appears in public artifacts.
+
+Finish with findings fixed/deferred, verification results, residual risk and a release GO/NO-GO recommendation. Do not hide open blockers or expand scope.

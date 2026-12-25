@@ -1,5 +1,11 @@
-import Link from "next/link";
-import { ArrowRight, BriefcaseBusiness, Compass, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  Clock3,
+  HardDrive,
+  Sparkles,
+} from "lucide-react";
+import { Wordmark } from "@/components/wordmark";
 import { Button } from "@/components/ui/button";
 import { CareerHub } from "@/components/career-hub";
 import { careers } from "@/lib/simulation/catalog";
@@ -29,18 +35,7 @@ export default function Home() {
   return (
     <main>
       <header className="site-header">
-        <Link className="wordmark" href="/" aria-label="DayOne home">
-          <span className="brand-mark" aria-hidden="true">
-            <Compass size={20} strokeWidth={2.1} />
-          </span>
-          <span>
-            dayone<span className="wordmark-period">.</span>
-          </span>
-        </Link>
-        <span className="header-note">
-          <span className="status-dot" aria-hidden="true" /> A career
-          exploration experience
-        </span>
+        <Wordmark />
         <Button asChild variant="outline" className="header-action">
           <a href="#how-it-works">
             Explore how it works <ArrowRight size={15} aria-hidden="true" />
@@ -51,8 +46,7 @@ export default function Home() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
           <div className="eyebrow">
-            <Sparkles size={14} aria-hidden="true" /> A different way to explore
-            your next step
+            <Sparkles size={14} aria-hidden="true" /> Six careers to explore
           </div>
           <h1 id="hero-title">
             Try the work <br />
@@ -69,27 +63,13 @@ export default function Home() {
               </a>
             </Button>
             <span className="time-note">
-              <span className="time-icon" aria-hidden="true">
-                ◷
-              </span>{" "}
-              About 15 minutes per day
+              <Clock3 size={17} aria-hidden="true" /> About 15 minutes per day
             </span>
           </div>
-          <div
-            className="hero-proof"
-            aria-label="Designed for thoughtful exploration"
-          >
-            <span className="proof-avatars" aria-hidden="true">
-              <i>S</i>
-              <i>U</i>
-              <i>D</i>
-            </span>
-            <span>
-              Six paths to explore
-              <br />
-              <strong>One day at a time</strong>
-            </span>
-          </div>
+          <p className="hero-proof">
+            <HardDrive size={17} aria-hidden="true" /> No account needed.
+            Progress stays in this browser.
+          </p>
         </div>
         <div
           className="hero-visual"
@@ -177,24 +157,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section
-        className="role-strip"
-        id="professions"
-        aria-label="Professions available in the full experience"
-      >
-        <span className="strip-label">SIX REAL PATHS</span>
-        <span>Software Developer</span>
-        <i />
-        <span>UI/UX Designer</span>
-        <i />
-        <span>Product Manager</span>
-        <i />
-        <span>Data Analyst</span>
-        <i />
-        <span>Digital Marketer</span>
-        <i />
-        <span>Architect</span>
-      </section>
       <CareerHub
         cards={Object.entries(careers).map(
           ([slot, { scenario, summary, minutes }]) => ({

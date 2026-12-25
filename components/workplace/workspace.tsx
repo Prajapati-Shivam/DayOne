@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ChevronLeft, Clock3, Inbox, LockKeyhole } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  Clock3,
+  Inbox,
+  LockKeyhole,
+  Scale,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -81,6 +89,7 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [selectedReport, setSelectedReport] = useState<string>();
+  const [showTimeline, setShowTimeline] = useState(false);
   const repository = useRef<WorkspaceRepository | null>(null);
   const saving = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -248,7 +257,7 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
           Harbor Parcel{demo && " · Guided demo"}
         </span>
       </header>
-      <h1 className="m-0 mb-3 font-serif text-4xl tracking-tight sm:text-5xl">
+      <h1 className="m-0 mb-3 text-4xl font-semibold tracking-tight sm:text-5xl">
         {scenario.role}
       </h1>
       <p className="mb-5 text-sm text-stone-700">
@@ -270,94 +279,113 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
       {!session && <p role="status">Opening your workspace…</p>}
       {session && (
         <div className="grid items-start gap-6 md:grid-cols-[17rem_minmax(0,1fr)]">
-          <Card role="complementary" className="gap-5 p-5">
-            <section aria-labelledby="timeline-heading">
-              <h2 id="timeline-heading" className="font-semibold">
-                Task board and timeline
-              </h2>
-              <ol className="mt-4 grid gap-2 text-sm">
-                {timeline.map(
-                  (node) =>
-                    node.kind !== "end" && (
-                      <li
-                        key={node.id}
-                        className="grid grid-cols-[1.5rem_1fr] gap-3 rounded-lg p-2 aria-[current=step]:bg-emerald-50 aria-[current=step]:text-emerald-950"
-                        aria-current={
-                          node.id === activeNode?.id ? "step" : undefined
-                        }
-                      >
-                        <span
-                          className="grid size-6 place-items-center rounded-full bg-stone-100 text-stone-600"
-                          aria-hidden="true"
-                        >
-                          {report || visited.includes(node.id) ? (
-                            <Check size={16} className="text-emerald-800" />
-                          ) : node.id === activeNode?.id ? (
-                            <Clock3 size={16} className="text-emerald-800" />
-                          ) : (
-                            <LockKeyhole size={14} />
-                          )}
-                        </span>
-                        <div>
-                          <span className="font-semibold">
-                            {node.time} · {node.title}
-                          </span>
-                          <br />
-                          <span className="text-xs leading-relaxed text-muted-foreground">
-                            {report || visited.includes(node.id)
-                              ? "Complete"
-                              : node.id === activeNode?.id
-                                ? "Current step"
-                                : "Locked until the preceding step is complete"}
-                          </span>
-                        </div>
-                      </li>
-                    ),
-                )}
-              </ol>
-            </section>
-            <details className="border-t border-stone-200 pt-3 text-sm">
-              <summary className="cursor-pointer font-semibold">
-                Reference documents
-              </summary>
-              {references.map(({ title, text }) => (
-                <p key={title} className="mt-2">
-                  <strong>{title}.</strong> {text}
-                </p>
-              ))}
-            </details>
-            {(run || session.corrupt) && (
-              <Button
-                variant="outline"
-                disabled={busy}
-                onClick={() => start(true)}
-              >
-                Restart workday
-              </Button>
-            )}
-            {session.reports.length > 0 && (
-              <section
-                aria-labelledby="history-heading"
-                className="border-t border-stone-200 pt-3"
-              >
-                <h2 id="history-heading" className="font-semibold">
-                  Completed reports
+          <Card role="complementary" className="gap-5 p-4 md:p-5">
+            <button
+              type="button"
+              className="flex min-h-11 items-center justify-between font-semibold text-emerald-900 md:hidden"
+              aria-controls="workday-tools"
+              aria-expanded={showTimeline}
+              onClick={() => setShowTimeline(!showTimeline)}
+            >
+              Task board and timeline
+              <ChevronDown
+                size={18}
+                aria-hidden="true"
+                className={showTimeline ? "rotate-180" : ""}
+              />
+            </button>
+            <div
+              id="workday-tools"
+              className={showTimeline ? "grid gap-5" : "hidden gap-5 md:grid"}
+            >
+              <section aria-labelledby="timeline-heading">
+                <h2 id="timeline-heading" className="font-semibold">
+                  Task board and timeline
                 </h2>
-                <ul className="mt-2 grid gap-2 text-sm">
-                  {session.reports.map((item) => (
-                    <li key={item.runId}>
-                      <button
-                        className="text-left text-emerald-900 underline underline-offset-4"
-                        onClick={() => setSelectedReport(item.runId)}
-                      >
-                        {item.title} ·{" "}
-                        {new Date(item.completedAt).toLocaleString()}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <ol className="mt-4 grid gap-2 text-sm">
+                  {timeline.map(
+                    (node) =>
+                      node.kind !== "end" && (
+                        <li
+                          key={node.id}
+                          className="grid grid-cols-[1.5rem_1fr] gap-3 rounded-lg p-2 aria-[current=step]:bg-emerald-50 aria-[current=step]:text-emerald-950"
+                          aria-current={
+                            node.id === activeNode?.id ? "step" : undefined
+                          }
+                        >
+                          <span
+                            className="grid size-6 place-items-center rounded-full bg-stone-100 text-stone-600"
+                            aria-hidden="true"
+                          >
+                            {report || visited.includes(node.id) ? (
+                              <Check size={16} className="text-emerald-800" />
+                            ) : node.id === activeNode?.id ? (
+                              <Clock3 size={16} className="text-emerald-800" />
+                            ) : (
+                              <LockKeyhole size={14} />
+                            )}
+                          </span>
+                          <div>
+                            <span className="font-semibold">
+                              {node.time} · {node.title}
+                            </span>
+                            <br />
+                            <span className="text-xs leading-relaxed text-muted-foreground">
+                              {report || visited.includes(node.id)
+                                ? "Complete"
+                                : node.id === activeNode?.id
+                                  ? "Current step"
+                                  : "Locked until the preceding step is complete"}
+                            </span>
+                          </div>
+                        </li>
+                      ),
+                  )}
+                </ol>
               </section>
-            )}
+              <details className="border-t border-stone-200 pt-3 text-sm">
+                <summary className="cursor-pointer font-semibold">
+                  Reference documents
+                </summary>
+                {references.map(({ title, text }) => (
+                  <p key={title} className="mt-2">
+                    <strong>{title}.</strong> {text}
+                  </p>
+                ))}
+              </details>
+              {(run || session.corrupt) && (
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => start(true)}
+                >
+                  Restart workday
+                </Button>
+              )}
+              {session.reports.length > 0 && (
+                <section
+                  aria-labelledby="history-heading"
+                  className="border-t border-stone-200 pt-3"
+                >
+                  <h2 id="history-heading" className="font-semibold">
+                    Completed reports
+                  </h2>
+                  <ul className="mt-2 grid gap-2 text-sm">
+                    {session.reports.map((item) => (
+                      <li key={item.runId}>
+                        <button
+                          className="text-left text-emerald-900 underline underline-offset-4"
+                          onClick={() => setSelectedReport(item.runId)}
+                        >
+                          {item.title} ·{" "}
+                          {new Date(item.completedAt).toLocaleString()}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
           </Card>
           <Card className="min-w-0 gap-0 p-5 sm:p-7" aria-busy={busy}>
             <h2
@@ -373,24 +401,6 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
             </h2>
             {report ? (
               <>
-                {run ? (
-                  <Button
-                    variant="outline"
-                    className="mb-4"
-                    onClick={() => setSelectedReport(undefined)}
-                  >
-                    Return to current workday
-                  </Button>
-                ) : (
-                  <Button
-                    variant="outline"
-                    className="mb-4"
-                    disabled={busy || session.corrupt}
-                    onClick={() => start(false)}
-                  >
-                    Start another workday
-                  </Button>
-                )}
                 <ReportView
                   key={report.runId}
                   report={report}
@@ -407,20 +417,45 @@ export function Workspace({ slot }: { slot: WorkspaceSlot }) {
                     )
                   }
                 />
-                {!memoryOnly && (
-                  <Link
-                    href="/compare"
-                    className="mt-5 inline-block font-semibold text-emerald-900 underline"
-                  >
-                    Compare reports
-                  </Link>
-                )}
+                <div className="mt-6 flex flex-wrap gap-3 border-t border-border pt-5">
+                  {!memoryOnly && (
+                    <Button asChild>
+                      <Link href="/compare">
+                        <Scale size={17} aria-hidden="true" /> Compare reports
+                      </Link>
+                    </Button>
+                  )}
+                  {run ? (
+                    <Button
+                      variant="outline"
+                      onClick={() => setSelectedReport(undefined)}
+                    >
+                      Return to current workday
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      disabled={busy || session.corrupt}
+                      onClick={() => start(false)}
+                    >
+                      Start another workday
+                    </Button>
+                  )}
+                </div>
               </>
             ) : activeNode && activeNode.kind !== "end" ? (
               <>
-                <p role="status" className="mb-3 text-sm text-stone-600">
-                  {completedSteps} of 4 steps complete
-                </p>
+                <div className="mb-4 flex flex-wrap items-center gap-3">
+                  <p role="status" className="text-sm text-muted-foreground">
+                    {completedSteps} of 4 steps complete
+                  </p>
+                  <progress
+                    aria-label="Workday progress"
+                    className="h-2 w-28 overflow-hidden rounded-full accent-emerald-700"
+                    max={4}
+                    value={completedSteps}
+                  />
+                </div>
                 <section
                   aria-label="Inbox"
                   className="mb-5 rounded-lg border border-emerald-100 bg-emerald-50 p-4 text-sm leading-relaxed"

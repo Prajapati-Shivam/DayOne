@@ -5,70 +5,19 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { ArrowRight, Check, Code2, Compass, FileText } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { loadHistory } from "@/lib/simulation/storage";
+import { Card } from "@/components/ui/card";
+import { Wordmark } from "@/components/wordmark";
+import { careers, isWorkspaceSlot } from "@/lib/simulation/catalog";
+import { HistoryStatus, useHistory, type History } from "./use-history";
 import type { Report } from "@/lib/simulation/engine";
 import { ReportView } from "./report-view";
-
-type History = Awaited<ReturnType<typeof loadHistory>>;
-
-export function useHistory() {
-  const [history, setHistory] = useState<History | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
-  useEffect(() => {
-    let current = 0;
-    async function refresh() {
-      const request = ++current;
-      try {
-        const result = await loadHistory();
-        if (request === current) {
-          setHistory(result);
-          setUnavailable(false);
-        }
-      } catch {
-        if (request === current) setUnavailable(true);
-      }
-    }
-    void refresh();
-    window.addEventListener("pageshow", refresh);
-    window.addEventListener("focus", refresh);
-    return () => {
-      current++;
-      window.removeEventListener("pageshow", refresh);
-      window.removeEventListener("focus", refresh);
-    };
-  }, []);
-  return { history, unavailable, setHistory };
-}
 
 function reportLabel(report: Report) {
   const date = new Date(report.completedAt).toLocaleString();
   return `${report.role} · ${report.title} · ${date}`;
-}
-
-export function HistoryStatus({
-  history,
-  unavailable,
-}: {
-  history: History | null;
-  unavailable: boolean;
-}) {
-  if (unavailable)
-    return (
-      <p role="alert">
-        Browser storage is unavailable. You can still play a workday in this
-        tab.
-      </p>
-    );
-  if (!history) return <p role="status">Checking saved work…</p>;
-  if (history.unreadable)
-    return (
-      <p role="alert">
-        Some reports could not be read. Your other reports are available.
-      </p>
-    );
-  return null;
 }
 
 function ReportPicker({
@@ -104,6 +53,100 @@ function ReportPicker({
   );
 }
 
+function ComparisonSetup({ history }: { history: History }) {
+  const [saved] = history.reports;
+  const active = history.slots.filter(
+    (slot) => typeof slot === "string" && isWorkspaceSlot(slot),
+  );
+  const otherWorkdays = active.filter(
+    (slot) => saved || slot !== "developer-demo",
+  );
+  return (
+    <>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Card className="gap-4 p-6 sm:p-8">
+          <div className="flex items-center gap-3 text-sm font-semibold text-emerald-900">
+            <span className="grid size-11 place-items-center rounded-xl bg-emerald-100">
+              {saved ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <Code2 aria-hidden="true" />
+              )}
+            </span>
+            First report
+          </div>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {saved ? saved.role : "Guided Developer demo"}
+          </h2>
+          <p className="leading-relaxed text-muted-foreground">
+            {saved
+              ? saved.title
+              : "Follow hints as you fix a shipping rule, test checkout, and decide how to release the change."}
+          </p>
+          <Button asChild className="mt-auto self-start">
+            {saved ? (
+              <Link
+                href={`/report/${saved.runId}`}
+                aria-label={`Open report for ${reportLabel(saved)}`}
+              >
+                Open report <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link href="/work/developer-demo">
+                {active.includes("developer-demo")
+                  ? "Resume guided Developer demo"
+                  : "Start guided demo"}
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            )}
+          </Button>
+        </Card>
+        <Card className="gap-4 p-6 sm:p-8">
+          <div className="flex items-center gap-3 text-sm font-semibold text-emerald-900">
+            <span className="grid size-11 place-items-center rounded-xl bg-lime-100">
+              <Compass aria-hidden="true" />
+            </span>
+            Second report
+          </div>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {saved ? "Choose your next workday" : "Explore a profession"}
+          </h2>
+          <p className="leading-relaxed text-muted-foreground">
+            Try another career or repeat a workday with different choices. Each
+            takes about 15 minutes.
+          </p>
+          <Button
+            asChild
+            variant={saved ? "default" : "outline"}
+            className="mt-auto self-start"
+          >
+            <Link href="/#professions">
+              Explore careers <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </Button>
+        </Card>
+      </div>
+      {otherWorkdays.length > 0 && (
+        <section className="mt-7">
+          <h2 className="mb-3 text-lg font-semibold">Workdays in progress</h2>
+          <div className="flex flex-wrap gap-3">
+            {otherWorkdays.map((slot) => (
+              <Button key={slot} asChild variant="outline">
+                <Link href={`/work/${slot}`}>
+                  Resume{" "}
+                  {slot === "developer-demo"
+                    ? "guided Developer demo"
+                    : careers[slot].scenario.role}
+                </Link>
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
 export function HistoryPage({ runId }: { runId?: string }) {
   const { history, unavailable, setHistory } = useHistory();
   const [left, setLeft] = useState<string>();
@@ -117,15 +160,61 @@ export function HistoryPage({ runId }: { runId?: string }) {
   return (
     <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
       <nav
-        className="mb-8 flex flex-wrap gap-5 text-sm font-semibold text-emerald-900 underline underline-offset-4"
+        className="mb-8 flex flex-wrap items-center justify-between gap-4 text-sm font-semibold text-emerald-900"
         aria-label="Report navigation"
       >
-        <Link href="/#professions">Careers</Link>
-        {runId && <Link href="/compare">Compare reports</Link>}
+        <Wordmark />
+        <div className="flex gap-5 underline-offset-4">
+          <Link className="hover:underline" href="/#professions">
+            Careers
+          </Link>
+          {runId && (
+            <Link className="hover:underline" href="/compare">
+              Compare reports
+            </Link>
+          )}
+        </div>
       </nav>
-      <h1 className="mb-6 text-4xl sm:text-6xl">
-        {runId ? "Workday report" : "Compare reports"}
-      </h1>
+      {runId ? (
+        <h1 className="mb-6 text-4xl font-semibold tracking-tight">
+          Workday report
+        </h1>
+      ) : (
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-primary p-6 text-primary-foreground sm:p-9">
+          <div className="max-w-xl">
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">
+              Compare reports
+            </h1>
+            <p className="mt-3 leading-relaxed text-emerald-50">
+              See how your decisions, feedback, and reflections differ across
+              two workdays.
+            </p>
+          </div>
+          {history && reports.length < 2 && (
+            <div className="flex items-center gap-3 rounded-xl bg-white/10 px-5 py-4">
+              <FileText className="text-lime-200" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">
+                  {reports.length} of 2 reports ready
+                </p>
+                <div
+                  className="mt-2 grid grid-cols-2 gap-1.5"
+                  aria-hidden="true"
+                >
+                  <span
+                    className={
+                      reports.length
+                        ? "h-1.5 rounded-full bg-lime-200"
+                        : "h-1.5 rounded-full bg-white/30"
+                    }
+                  />
+                  <span className="h-1.5 rounded-full bg-white/30" />
+                </div>
+              </div>
+            </div>
+          )}
+        </header>
+      )}
       <HistoryStatus history={history} unavailable={unavailable} />
       {history &&
         runId &&
@@ -162,7 +251,7 @@ export function HistoryPage({ runId }: { runId?: string }) {
       {history && !runId && (
         <>
           {reports.length < 2 && (
-            <p className="mb-5">
+            <p className="mb-5 font-medium">
               {reports.length === 0
                 ? "Complete two workdays to compare your reports."
                 : "Complete one more workday to compare your reports."}
@@ -170,10 +259,6 @@ export function HistoryPage({ runId }: { runId?: string }) {
           )}
           {first && second && (
             <>
-              <p className="mb-5 text-stone-700">
-                Compare the work you submitted and how you felt in each
-                simulation. Ratings are your own reflections.
-              </p>
               <div className="mb-6 grid gap-4 sm:grid-cols-2">
                 <ReportPicker
                   label="First report"
@@ -191,9 +276,10 @@ export function HistoryPage({ runId }: { runId?: string }) {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 {[first, second].map((report) => (
-                  <article
+                  <Card
+                    role="article"
                     key={report.runId}
-                    className="min-w-0 rounded-lg border border-stone-200 bg-white p-5"
+                    className="min-w-0 gap-0 p-5"
                   >
                     <h2 className="mb-2 text-xl font-semibold">
                       {report.role}
@@ -209,29 +295,12 @@ export function HistoryPage({ runId }: { runId?: string }) {
                     >
                       Open report
                     </Link>
-                  </article>
+                  </Card>
                 ))}
               </div>
             </>
           )}
-          {reports.length === 1 && (
-            <Button
-              asChild
-              className="h-auto max-w-full whitespace-normal py-3 text-left"
-            >
-              <Link href={`/report/${reports[0].runId}`}>
-                {reportLabel(reports[0])}
-              </Link>
-            </Button>
-          )}
-          {reports.length < 2 && (
-            <Link
-              href="/#professions"
-              className="mt-5 block font-semibold text-emerald-900 underline"
-            >
-              Explore careers
-            </Link>
-          )}
+          {reports.length < 2 && <ComparisonSetup history={history} />}
         </>
       )}
     </main>

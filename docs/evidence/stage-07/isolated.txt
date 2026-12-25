@@ -1,0 +1,20 @@
+Chrome 159.0.8154.113 win32 Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+compare 1365 [
+  1365,
+  'dmSans, "dmSans Fallback", sans-serif',
+  'http://127.0.0.1:3120/icon?275c8e0ecbebfe56'
+]
+favicon 200 image/png
+landing 1365 1365
+compare 320 [
+  320,
+  'dmSans, "dmSans Fallback", sans-serif',
+  'http://127.0.0.1:3120/icon?275c8e0ecbebfe56'
+]
+Resume link [ 'Resume Software Developer' ]
+landing 320 320
+ready ms 2598
+ready ms 2397
+ready ms 2237
+ready ms 2170
+ready ms 2299

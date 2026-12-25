@@ -21,7 +21,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { careers } from "@/lib/simulation/catalog";
-import { HistoryStatus, useHistory } from "./reports/history";
+import { HistoryStatus, useHistory } from "./reports/use-history";
 
 const roleStyles = {
   designer: { icon: PenTool, color: "bg-violet-100 text-violet-800" },
@@ -43,13 +43,14 @@ export function CareerHub({ cards }: { cards: Workday[] }) {
   const { history, unavailable } = useHistory();
   return (
     <section
+      id="professions"
       aria-labelledby="career-workdays"
       className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="career-workdays"
-          className="font-serif text-3xl tracking-tight sm:text-4xl"
+          className="text-3xl font-semibold tracking-tight sm:text-4xl"
         >
           Available workdays
         </h2>
@@ -70,7 +71,10 @@ export function CareerHub({ cards }: { cards: Workday[] }) {
         </div>
       </div>
       <HistoryStatus history={history} unavailable={unavailable} />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section
+        aria-label="Professions available in the full experience"
+        className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {cards.map(({ slot, role, summary, minutes }) => {
           const { icon: Icon, color } = roleStyles[slot];
           const active = history?.slots.includes(slot);
@@ -128,7 +132,7 @@ export function CareerHub({ cards }: { cards: Workday[] }) {
             </Card>
           );
         })}
-      </div>
+      </section>
     </section>
   );
 }

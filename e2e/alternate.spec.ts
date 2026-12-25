@@ -35,9 +35,11 @@ async function open(page: Page, role: string, task: string) {
   );
   await enter(page, "Open assignment");
   await expect(page.getByRole("heading", { name: task })).toBeFocused();
+  await enter(page, "Task board and timeline");
   await expect(
     page.getByRole("region", { name: "Task board and timeline" }),
   ).toContainText("Locked until the preceding step is complete");
+  await enter(page, "Task board and timeline");
 }
 async function checkWidth(page: Page) {
   expect(

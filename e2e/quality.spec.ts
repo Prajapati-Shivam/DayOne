@@ -11,6 +11,30 @@ async function openReview(page: Page) {
   await expect(heading(page, "Review the shipping rule")).toBeFocused();
 }
 
+test("comparison offers a guided start and a saved workday shortcut on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/compare");
+  await expect(page.getByText("0 of 2 reports ready")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Start guided demo" }),
+  ).toHaveAttribute("href", "/work/developer-demo");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    "href",
+    /\/icon/,
+  );
+  await openReview(page);
+  await page.goto("/compare");
+  const resume = page.getByRole("link", { name: "Resume Software Developer" });
+  await expect(resume).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await resume.press("Enter");
+  await expect(heading(page, "Review the shipping rule")).toBeVisible();
+});
+
 test("the hub offers six named workdays and honors reduced motion", async ({
   page,
 }) => {

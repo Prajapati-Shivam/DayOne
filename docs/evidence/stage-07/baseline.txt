@@ -1,0 +1,9 @@
+Chrome 159.0.8154.113 win32 Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+compare 1365 [ 1365, 'Arial, Helvetica, sans-serif', undefined ]
+compare 320 [ 320, 'Arial, Helvetica, sans-serif', undefined ]
+Resume link []
+ready ms 1890
+ready ms 1911
+ready ms 2136
+ready ms 2083
+ready ms 2351

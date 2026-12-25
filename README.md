@@ -1,10 +1,31 @@
 # DayOne
 
-Explore six professions through short, practical work simulations. DayOne is an account-free career exploration demo. Its reports describe choices made during a simulation and do not measure real-world aptitude.
+**Try a career for 15 minutes.** DayOne puts you on a team at Harbor Parcel, a fictional delivery company. Pick a profession, work through two practical tasks, and decide what to do when the plan changes. Your decisions shape the handoff at the end of the day.
 
-## Stack
+## What you can try
 
-Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui, Zod and IndexedDB.
+| Profession | Your assignment |
+| --- | --- |
+| Software Developer | Fix a free-shipping bug, test the checkout message, and decide whether to release the change. |
+| UI/UX Designer | Diagnose tracking problems, build a mobile wireframe, and revise it after client feedback. |
+| Product Manager | Prioritize a six-point backlog and respond to a new request from Support. |
+| Data Analyst | Clean delivery records, compare late deliveries across regions, and decide how to communicate a correction. |
+| Digital Marketer | Allocate a campaign budget, compare pilot signups, and adapt to a budget cut. |
+| Architect | Arrange a parcel kiosk, compare access routes, and make room for more customers. |
+
+## Your first workday
+
+1. Choose **Open guided Developer demo** for hints at each step, or open any career workspace from the home page.
+2. Read the inbox and reference documents. Submit your work to unlock the next task. You can leave and resume from your last accepted step.
+3. Acknowledge the handoff to see your ending, the evidence behind each rubric result, and suggestions for another attempt.
+4. Optionally rate enjoyment and confidence from 1 to 5. These reflections stay separate from the rubric. The feedback describes your choices in the simulation.
+5. Finish another workday and open **Compare reports**. Select two reports from different professions or compare two attempts at the same one.
+
+## Where your progress lives
+
+DayOne runs without an account or an AI service. It saves accepted work, completed reports, and reflections in IndexedDB in the current browser profile. Each profession and the guided demo have separate progress. Restarting a workday replaces that active attempt after confirmation and keeps completed reports.
+
+Use the same browser and site address to resume. Clearing site data removes saved progress. If browser storage is unavailable, DayOne warns you and keeps the current session in memory until you leave or reload.
 
 ## Quick start
 
@@ -17,7 +38,9 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Checks
+## Development checks
+
+Install Chromium once with `npx playwright install chromium`, or set `PLAYWRIGHT_CHANNEL` to `chrome` to use installed Chrome.
 
 ```sh
 npm run lint
@@ -28,14 +51,14 @@ npm run build
 npm run test:e2e
 ```
 
-Playwright starts the production server on port 3100 after `npm run build`. Install Chromium with `npx playwright install chromium`. To use an installed Chrome browser, set `PLAYWRIGHT_CHANNEL` to `chrome`. Run `npm run start` to serve the production build separately.
+Playwright starts the built app on port 3100. Run `npm run start` to serve the production build separately.
 
-## Structure
+## How it works
 
-- `app/` — App Router shell, home page and global styles
-- `components/ui/` — locally owned shadcn/ui primitives
-- `lib/` — shared helpers and starter Zod fixture
-- `e2e/` — production smoke check
-- `docs/` — product definition, architecture, test plan and stage evidence
+Next.js App Router, React and strict TypeScript power the interface. Tailwind CSS and local shadcn/ui components provide the styling. DM Sans is served with the app. Zod validates scenario data and saved records, and idb handles local storage.
 
-All six workdays are playable from the landing page. The guided Developer demo walks through a complete workday. Progress and reports are saved in the current browser. Rate enjoyment and confidence on a completed report, or skip either rating. Open **Compare reports** to review any two completed workdays, including repeat runs of a career.
+- [Career catalog](lib/simulation/catalog.ts) defines the workdays and reference materials.
+- [Simulation engine](lib/simulation/engine.ts) handles progression, replay, and feedback. Each profession has its own task rules.
+- [Workplace](components/workplace/workspace.tsx) and [reports](components/reports/history.tsx) connect the simulation to the browser.
+- [Browser tests](e2e/) cover all six professions, both endings, saving, resuming, and report comparison.
+- [Product requirements](docs/PRD.md), [scenario design](docs/scenario-design.md), and [acceptance checks](docs/traceability.md) document the project.
