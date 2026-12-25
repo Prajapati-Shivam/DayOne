@@ -1,0 +1,18 @@
+﻿Act as DayOne's release engineer for the Build with Codex hackathon. Read AGENTS.md, PRD, architecture, acceptance criteria, all evidence records, traceability, debugging and review reports. Inspect Git status and confirm Stage 7 readiness before releasing.
+
+Run a clean reproducible installation where practical, final lint/type checks, unit/integration/end-to-end tests and production build. Verify the production build locally, including career selection, all three role simulations, one alternate outcome, resume/restart, completed report and comparison. Record commands, exit codes and actual results; never invent success.
+
+Prepare deployment using the approved hosting approach. Create any required configuration and clear steps to deploy. Ask me to authorize external deployment, repository changes or credentials if required. Never place secrets in repo. If credentials or publishing access are unavailable, provide exact deployment/manual verification steps and mark live URL as PENDING, not verified. Verify a real deployed URL in a browser or HTTP check plus manual smoke testing when available; ensure direct navigation/refresh works, assets load, and no paid API is required for demo. If the event accepts runnable releases, prepare reproducible run instructions and a real release artifact where appropriate.
+
+Polish README.md with project purpose, original features, screenshots (actual files only), architecture summary, chosen stack, quick start, run/test/build instructions, demo walkthrough, limitations, attribution/licensing and verified live URL or clearly pending status. Review public repository contents; ensure AGENTS.md, lockfile and CI config are present and no secrets/private data are committed. Do not publish or push without authorization.
+
+Create docs/evidence/stage-08/record.md and prompt.txt. Assemble docs/evidence/INDEX.md as the Codex Evidence Pack, linked to all eight stages. Include:
+- the submitted repo and live/release URL status;
+- each stage's goal, actual model/effort (user-confirmed), rationale, capabilities actually used, decisions, evidence links, output and verified code commit SHA(s);
+- acceptance-to-test traceability and verified check results;
+- the clearest genuine architecture trade-off, debug example and review improvement;
+- known gaps, model escalations/de-escalations and human interventions;
+- mapping to all five hackathon judging criteria.
+Use relative links and check them; flag missing screenshots, unknown model settings or unverified links for me to fill, rather than inventing them. Include only authentic evidence. Write docs/demo-script.md for a 2–3 minute demo: career problem, three roles, one interactive task and branching consequence, feedback/comparison, architecture/test proof and Codex lifecycle evidence.
+
+Prepare release notes (v0.1.0 or appropriate version) and a final checklist. Report whether the repo is public, CI status, deployed URL or pending action, exact commit status and remaining limitations, using only verified facts. Suggest release/commit commands if not already authorized. Finish with the actions I need to perform manually before submission.

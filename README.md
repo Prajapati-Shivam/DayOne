@@ -2,6 +2,12 @@
 
 **Try a career for 15 minutes.** DayOne puts you on a team at Harbor Parcel, a fictional delivery company. Pick a profession, work through two practical tasks, and decide what to do when the plan changes. Your decisions shape the handoff at the end of the day.
 
+**v0.1.0 release candidate** · [Run locally](docs/release-notes.md) · [Demo walkthrough](docs/demo-script.md) · [Codex evidence](docs/evidence/INDEX.md) · Live URL pending
+
+![DayOne home page with the six career workdays](docs/evidence/stage-07/home-1365.png)
+
+[Mobile workday](docs/evidence/stage-07/mobile-review.png) · [Completed report](docs/evidence/stage-07/developer-rollout.png) · [Report comparison](docs/evidence/stage-07/comparison.png)
+
 ## What you can try
 
 | Profession | Your assignment |
@@ -62,3 +68,7 @@ Next.js App Router, React and strict TypeScript power the interface. Tailwind CS
 - [Workplace](components/workplace/workspace.tsx) and [reports](components/reports/history.tsx) connect the simulation to the browser.
 - [Browser tests](e2e/) cover all six professions, both endings, saving, resuming, and report comparison.
 - [Product requirements](docs/PRD.md), [scenario design](docs/scenario-design.md), and [acceptance checks](docs/traceability.md) document the project.
+
+## Credits and licensing
+
+Harbor Parcel, the scenarios and the datasets are original fictional material. The interface uses [shadcn/ui](https://ui.shadcn.com/) components, [Lucide](https://lucide.dev/) icons and [DM Sans](https://fontsource.org/fonts/dm-sans) under the SIL Open Font License 1.1. Dependencies retain their respective licenses. The project source has no separate reuse license specified.

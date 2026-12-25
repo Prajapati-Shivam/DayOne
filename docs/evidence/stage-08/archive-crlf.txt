@@ -1,0 +1,81 @@
+v24.11.1
+11.7.0
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+npm warn deprecated eslint@9.39.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 477 packages, and audited 478 packages in 2m
+
+found 0 vulnerabilities
+npm ci exit 0
+
+> dayone@0.1.0 typecheck
+> tsc --noEmit
+
+typecheck exit 0
+
+> dayone@0.1.0 lint
+> eslint .
+
+lint exit 0
+
+> dayone@0.1.0 format:check
+> prettier --check app components e2e lib test eslint.config.mjs next.config.ts package.json tsconfig.json vitest.config.mts playwright.config.ts postcss.config.mjs prettier.config.mjs components.json
+
+Checking formatting...
+[warn] app/compare/page.tsx
+[warn] app/globals.css
+[warn] app/icon.tsx
+[warn] app/layout.tsx
+[warn] app/page.test.tsx
+[warn] app/page.tsx
+[warn] app/report/[runId]/page.tsx
+[warn] app/work/[slot]/page.tsx
+[warn] components/career-hub.tsx
+[warn] components/reports/history.tsx
+[warn] components/reports/report-view.tsx
+[warn] components/reports/use-history.tsx
+[warn] components/ui/button.tsx
+[warn] components/ui/card.tsx
+[warn] components/ui/input.tsx
+[warn] components/ui/native-select.tsx
+[warn] components/wordmark.tsx
+[warn] components/workplace/design-tools.tsx
+[warn] components/workplace/developer-tools.tsx
+[warn] components/workplace/fields.tsx
+[warn] components/workplace/planning-tools.tsx
+[warn] components/workplace/workspace.tsx
+[warn] e2e/alternate.spec.ts
+[warn] e2e/design.spec.ts
+[warn] e2e/developer.spec.ts
+[warn] e2e/planning.spec.ts
+[warn] e2e/quality.spec.ts
+[warn] e2e/smoke.spec.ts
+[warn] lib/schema.test.ts
+[warn] lib/schema.ts
+[warn] lib/simulation/analyst.ts
+[warn] lib/simulation/architect.ts
+[warn] lib/simulation/catalog.ts
+[warn] lib/simulation/design.test.ts
+[warn] lib/simulation/designer.ts
+[warn] lib/simulation/developer.ts
+[warn] lib/simulation/engine.test.ts
+[warn] lib/simulation/engine.ts
+[warn] lib/simulation/invariants.test.ts
+[warn] lib/simulation/marketing.ts
+[warn] lib/simulation/planning.test.ts
+[warn] lib/simulation/product.ts
+[warn] lib/simulation/storage.ts
+[warn] lib/simulation/workday.ts
+[warn] lib/utils.ts
+[warn] test/next-link.tsx
+[warn] eslint.config.mjs
+[warn] next.config.ts
+[warn] package.json
+[warn] tsconfig.json
+[warn] vitest.config.mts
+[warn] playwright.config.ts
+[warn] postcss.config.mjs
+[warn] prettier.config.mjs
+[warn] components.json
+[warn] Code style issues found in 55 files. Run Prettier with --write to fix.
+format:check exit 1

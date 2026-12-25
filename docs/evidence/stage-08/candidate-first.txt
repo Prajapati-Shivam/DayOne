@@ -1,0 +1,160 @@
+v24.11.1
+11.7.0
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+npm warn deprecated eslint@9.39.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 477 packages, and audited 478 packages in 3m
+
+found 0 vulnerabilities
+npm ci exit 0
+
+> dayone@0.1.0 typecheck
+> tsc --noEmit
+
+typecheck exit 0
+
+> dayone@0.1.0 lint
+> eslint .
+
+lint exit 0
+
+> dayone@0.1.0 format:check
+> prettier --check app components e2e lib test eslint.config.mjs next.config.ts package.json tsconfig.json vitest.config.mts playwright.config.ts postcss.config.mjs prettier.config.mjs components.json
+
+Checking formatting...
+All matched files use Prettier code style!
+format:check exit 0
+
+> dayone@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 <release>
+
+
+ Test Files  6 passed (6)
+      Tests  33 passed (33)
+   Start at  10:58:28
+   Duration  16.09s (transform 809ms, setup 5.66s, import 5.13s, tests 1.25s, environment 25.40s)
+
+test exit 0
+
+> dayone@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 230ms
+- Experiments (use with caution):
+  · turbopackPluginRuntimeStrategy: "workerThreads"
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.8s
+  Running TypeScript ...
+  Finished TypeScript in 8.3s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/5) ...
+  Generating static pages using 3 workers (1/5)
+  Generating static pages using 3 workers (2/5)
+  Generating static pages using 3 workers (3/5)
+✓ Generating static pages using 3 workers (5/5) in 738ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /compare
+├ ○ /icon
+├ ƒ /report/[runId]
+└ ƒ /work/[slot]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+build exit 0
+
+> dayone@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 24 tests using 2 workers
+
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  2 e2e\design.spec.ts:39:9 › Layout tools at 320px › Designer changes the hierarchy with the keyboard (5.9s)
+  ok  1 e2e\alternate.spec.ts:59:5 › Product Manager keeps the original scope after rejecting an oversized revision (6.9s)
+  ok  3 e2e\design.spec.ts:82:9 › Layout tools at 320px › Architect places zones and responds to the capacity request (4.4s)
+  ok  4 e2e\alternate.spec.ts:111:5 › Data Analyst holds publication and sends a verification update (4.8s)
+  ok  5 e2e\design.spec.ts:39:9 › Layout tools at 1440px › Designer changes the hierarchy with the keyboard (4.5s)
+  ok  6 e2e\alternate.spec.ts:152:5 › Digital Marketer focuses the reduced budget on one audience (3.3s)
+  ok  7 e2e\design.spec.ts:82:9 › Layout tools at 1440px › Architect places zones and responds to the capacity request (4.1s)
+  ok  9 e2e\planning.spec.ts:58:5 › Product Manager revises a feasible plan after the support escalation (6.2s)
+  ok  8 e2e\developer.spec.ts:3:5 › guided Developer workday resumes after reload and archives both endings (12.3s)
+  ok 11 e2e\developer.spec.ts:131:5 › an unreadable save can be restarted without losing another slot (2.9s)
+  ok 10 e2e\planning.spec.ts:64:5 › Data Analyst cleans, charts, and publishes the corrected regional rate (5.5s)
+  ok 12 e2e\developer.spec.ts:167:5 › storage failure keeps the current workday playable with a warning (3.3s)
+  ok 14 e2e\developer.spec.ts:183:5 › restart confirms slot replacement and preserves the guided demo (4.0s)
+  ok 13 e2e\planning.spec.ts:112:5 › Digital Marketer compares pilot results and splits the reduced budget (8.0s)
+  ok 15 e2e\quality.spec.ts:14:5 › comparison offers a guided start and a saved workday shortcut on mobile (2.7s)
+  ok 17 e2e\quality.spec.ts:38:5 › the hub offers six named workdays and honors reduced motion (2.4s)
+  ok 18 e2e\quality.spec.ts:73:5 › a stale tab reloads the accepted step and cannot overwrite the newer repair (3.2s)
+  ok 19 e2e\quality.spec.ts:110:5 › a weaker Developer answer produces actionable feedback and survives a direct report reload (2.5s)
+Instruction contrast {"foreground":"rgb(78, 96, 86)","background":"rgb(255, 254, 250)","size":"14px","ratio":6.645178693219875}
+  ok 20 e2e\quality.spec.ts:149:5 › normal-size landing page instructions meet the WCAG AA contrast threshold (1.5s)
+Button contrast Find your first day {"foreground":"rgb(255, 255, 255)","background":"rgb(23, 70, 50)","size":"13px","ratio":10.722200987396675}
+Button contrast Open UI/UX Designer workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Architect workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Developer workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Product Manager workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Data Analyst workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+Button contrast Open Digital Marketer workspace {"foreground":"rgb(255, 255, 255)","background":"rgb(22, 77, 59)","size":"14px","ratio":9.727541381770608}
+  ok 21 e2e\quality.spec.ts:201:5 › link buttons retain readable labels on the career hub (2.0s)
+Selected field contrast {"foreground":"rgb(23, 34, 30)","background":"rgb(255, 255, 255)","size":"14px","ratio":16.355265664789478}
+  ok 22 e2e\quality.spec.ts:225:5 › the Developer review keeps the selected field readable and keyboard accessible (1.7s)
+  ok 23 e2e\smoke.spec.ts:3:5 › production server renders the DayOne foundation page (1.4s)
+  x  16 e2e\release.spec.ts:3:5 › a fresh production visit loads local assets and each career's reference documents (4.8s)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 24 e2e\release.spec.ts:58:5 › a rejected write keeps the current task playable and preserves the durable checkpoint (2.0s)
+
+
+  1) e2e\release.spec.ts:3:5 › a fresh production visit loads local assets and each career's reference documents
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Tracking brief')
+    Expected: visible
+    Error: strict mode violation: getByText('Tracking brief') resolved to 3 elements:
+        1) <span class="font-semibold">09:00 · Mobile tracking brief</span> aka getByText(':00 · Mobile tracking brief')
+        2) <strong>Tracking brief.</strong> aka getByText('Tracking brief.')
+        3) <h2 tabindex="-1" class="mb-4 text-2xl font-semibold tracking-tight focus-visible:outline-emerald-700">Mobile tracking brief</h2> aka getByRole('heading', { name: 'Mobile tracking brief' })
+
+    Call log:
+      - Expect "toBeVisible" with timeout 5000ms
+      - waiting for getByText('Tracking brief')
+
+
+      47 |     ).toContainText("Current step");
+      48 |     await page.getByText("Reference documents", { exact: true }).press("Enter");
+    > 49 |     await expect(page.getByText(reference, { exact: false })).toBeVisible();
+         |                                                               ^
+      50 |     await page.getByRole("button", { name: "Open assignment" }).click();
+      51 |     await expect(
+      52 |       page.getByRole("button", { name: "Submit work" }),
+        at <release>\e2e\release.spec.ts:49:63
+
+    Error Context: test-results\release-a-fresh-production-806cd-areer-s-reference-documents\error-context.md
+
+  1 failed
+    e2e\release.spec.ts:3:5 › a fresh production visit loads local assets and each career's reference documents
+  23 passed (1.2m)

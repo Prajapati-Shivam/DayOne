@@ -1,8 +1,10 @@
-# Stage 5–7 acceptance traceability
+# Stage 5–8 acceptance traceability
 
 Results refer to the local production build and Vitest run. PASS means the indicated behavior was exercised by the named tests. NOT RUN marks a remaining check even when a related test passed. See the [QA issues](qa-issues.md) and [Stage 5 evidence](evidence/stage-05/record.md).
 
 ## Test files
+
+[R](../e2e/release.spec.ts) · [Stage 8 release results](evidence/stage-08/record.md)
 
 [Q](../e2e/quality.spec.ts) · [A](../e2e/alternate.spec.ts) · [D](../e2e/developer.spec.ts) · [P](../e2e/planning.spec.ts) · [L](../e2e/design.spec.ts) · [S](../e2e/smoke.spec.ts) · [I](../lib/simulation/invariants.test.ts) · [E](../lib/simulation/engine.test.ts) · [U](../lib/simulation/planning.test.ts) · [V](../lib/simulation/design.test.ts)
 
@@ -12,7 +14,7 @@ Results refer to the local production build and Vitest run. PASS means the indic
 | --- | --- | --- | --- |
 | AC-01 | PASS | Q | Six named workdays and duration |
 | AC-02 | PASS | A,D,P,L | Hub to 09:00 brief across the six roles |
-| AC-03 | NOT RUN | A,D | Inbox, timeline and task controls. Reference documents need a separate interaction check |
+| AC-03 | PASS | A,D,R | Inbox, current timeline step, reference documents and first task for all six roles |
 | AC-04 | PASS | I,A | Locked steps and missing prerequisites |
 | AC-05 | PASS | A,D | First acceptance advances the board and unlocks task two |
 | AC-06 | PASS | D,A | Partner update after both artifacts and available responses |
@@ -37,11 +39,11 @@ Results refer to the local production build and Vitest run. PASS means the indic
 | AC-25 | PASS | Q,I | Partial report feedback and bounded levels |
 | AC-26 | PASS | D,E | Skipped ratings, persistence and bounds |
 | AC-27 | PASS | D,P,Q | Empty, one, repeat and mixed comparison. Guided start and mobile resume shortcut |
-| AC-28 | NOT RUN | D | Storage unavailable on open. A write failure after a durable checkpoint needs a separate check |
+| AC-28 | PASS | D,R | Unavailable storage on open and simulated write failure after a checkpoint. Continued work, warning and checkpoint recovery verified |
 | AC-29 | NOT RUN | A,L,Q | Keyboard flows. Complete tab-order and focus restoration review pending |
 | AC-30 | NOT RUN | Q | Stage 6 resolved QA-01 and QA-02. Contrast, keyboard selection and reduced motion passed. Assistive technology announcements still need review |
 | AC-31 | NOT RUN | A,L,D,Q | Mobile timeline, comparison and workday checks passed. Full desktop and mobile matrix pending |
-| AC-32 | NOT RUN | S,D,P,L,A | Local production smoke passed. Release candidate verification pending |
+| AC-32 | PASS | S,D,P,L,A,R | Clean local production build, assets, six careers, alternate outcomes, resume, restart and comparison. Hosted verification pending |
 | AC-33 | PASS | [Stage 7](evidence/stage-07/record.md) | Local mobile readiness median 2685 ms across five isolated runs, using an animation frame as the paint proxy |
 | AC-34 | PASS | L,V | Observation links and impact |
 | AC-35 | PASS | L,V | Wireframe slots and missing or duplicate component rejection |

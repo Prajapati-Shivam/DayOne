@@ -24,6 +24,7 @@ DayOne helps people explore a career through a simulated working day. Keep the e
 - Preserve role and demo slot isolation. Archive completed reports atomically with retirement of their active slot. Warn on memory-only progress. Test both endings for every profession and keep ratings independent of skill evidence.
 - Record material design changes as numbered decisions under `docs/adr/`. Use the current six-role acceptance map for later implementation and release checks.
 - Use the updated README for verified commands. The stage-03 record distinguishes successful compilation from local HTTP smoke behavior in this environment.
+- For a clean release check with Node 24, run `npm ci`, `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e`. Set `PLAYWRIGHT_CHANNEL=chrome` for installed Chrome. Playwright starts its own production server on loopback port 3100.
 
 ## Evidence
 
